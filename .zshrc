@@ -313,3 +313,28 @@ true
 
 # opencode
 export PATH=/home/sal/.opencode/bin:$PATH
+
+# OC:CUDA-LINUX:sal:ses_ddab4eaacffeu0Y2VrgCIOXXpT
+# Inherit the local user's Plasma bus, including in SSH/terminal-app shells.
+plasma_dbus_env() {
+  local pid entry address
+  local -a addresses
+  local -U addresses
+  for pid in ${(f)"$(pgrep -u "$EUID" -x plasmashell)"}; do
+    [[ -r /proc/$pid/environ ]] || continue
+    while IFS= read -r -d $'\0' entry; do
+      if [[ $entry == DBUS_SESSION_BUS_ADDRESS=* ]]; then
+        address=${entry#*=}
+        [[ -n $address ]] && addresses+=("$address")
+        break
+      fi
+    done < /proc/$pid/environ
+  done
+  if (( ${#addresses} == 1 )); then
+    export DBUS_SESSION_BUS_ADDRESS=${addresses[1]}
+  elif (( ${#addresses} > 1 )); then
+    print -u2 -- 'Multiple Plasma D-Bus addresses found; keeping the existing environment.'
+    return 1
+  fi
+}
+plasma_dbus_env

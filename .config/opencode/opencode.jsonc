@@ -360,7 +360,7 @@
         "disabled": false,
         "type": "local",
         "command": [
-          "/home/sal/.local/bin/solidcraft-cli",
+          "solidcraft-cli",
           "mcp",
           "--allow-any-path"
         ]

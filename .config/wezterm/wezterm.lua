@@ -49,6 +49,9 @@ config.color_scheme = "Tokyo Night"
 -- }
 
 config.font = wezterm.font('JetBrains Mono', { weight = 'ExtraLight' })
+config.char_select_font_size = 13.0
+config.char_select_font = wezterm.font('JetBrains Mono')
+
 
 -- Disable contextual ligatures: prevents != from rendering as ≠,
 -- -> as →, etc. Keeps source characters visually distinct from math symbols.
@@ -398,7 +401,7 @@ config.visual_bell = {
 
 config.check_for_updates = true
 config.automatically_reload_config = true
-config.warn_about_missing_glyphs = true
+config.warn_about_missing_glyphs = false
 
 ------------------------------------------------------------------------
 -- Events (examples)
