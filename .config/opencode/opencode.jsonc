@@ -1,4 +1,3 @@
-// OC:CUDA-LINUX:sal:ses_e0bd65411ffen9uAgM679tif9q Edited
 {
   "$schema": "https://opencode.ai/config.json",
   "formatter": true,
@@ -190,6 +189,7 @@
         "reasoningField": "reasoning_content"
       },
       "models": {
+        /*
         "inkling-2-mini-ud-q4_k_xl": {
           "name": "Inkling 2 Mini UD Q4_K_XL 👁️‍🗨️ [131k]",
           "capabilities": {
@@ -207,6 +207,28 @@
             "output": 8192
           }
         },
+*/
+        "inkling-2-mini-sq-15": {
+          "name": "Inkling 2 Mini SQ-15 👁️‍🗨️ [131k]",
+          "settings": {
+            "reasoningEffort": "high"
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 131072,
+            "output": 32768
+          }
+        },
+
         "qwen3.6-35b-a3b-ud-q4_k_m": {
           "name": "Qwen3.6 35B/A3B UD Q4_K_M 👁️‍🗨️ [262k]",
           "capabilities": {
@@ -370,6 +392,14 @@
         "type": "remote",
         "url": "https://fs-mcp.labs.onshape.app/mcp"
       }
+    },
+    "solidcraft": {
+      "command": [
+        "/tmp/.mount_solidcMfHMMm/usr/bin/solidcraft-cli",
+        "mcp"
+      ],
+      "enabled": true,
+      "type": "local"
     }
   },
   "plugin": [],
