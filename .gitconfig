@@ -116,10 +116,6 @@
     insteadOf = git@github.com:
     insteadOf = ssh://git@github.com/
 
-# GitHub default: clear earlier helpers and use reachire-smendola regardless of the active gh account.
-[credential "https://github.com"]
-    helper =
-    helper = "!f() { unset GH_TOKEN GITHUB_TOKEN; GH_TOKEN=$(gh auth token --hostname github.com --user reachire-smendola) && export GH_TOKEN && gh auth git-credential \"$@\"; }; f"
 # Personal repos: clear the GitHub default and use smendola for the smendola/ owner path.
 [credential "https://github.com/smendola"]
     helper =
