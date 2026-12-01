@@ -68,8 +68,6 @@
     autoSetupRemote = true
     autoSetupRemote = true
     recurseSubmodules = on-demand
-[credential]
-    helper = store
 [pull]
     rebase = false
     default = current
@@ -105,21 +103,29 @@
 [merge "take-theirs"]
     name = Always take theirs
     driver = cp %B %A
+[merge "keep-current"]
+	driver = true
+
+### Credentials stuff what a f'ing mess
+
+# Default: try stored credentials first unless a matching rule clears the helper list.
+[credential]
+    helper = store
+# Route both GitHub SSH URL forms through HTTPS so the account rules below apply.
+[url "https://github.com/"]
+    insteadOf = git@github.com:
+    insteadOf = ssh://git@github.com/
+
+# GitHub default: clear earlier helpers and use reachire-smendola regardless of the active gh account.
 [credential "https://github.com"]
-    helper = !/usr/bin/gh auth git-credential
+    helper =
+    helper = "!f() { unset GH_TOKEN GITHUB_TOKEN; GH_TOKEN=$(gh auth token --hostname github.com --user reachire-smendola) && export GH_TOKEN && gh auth git-credential \"$@\"; }; f"
+# Personal repos: clear the GitHub default and use smendola for the smendola/ owner path.
+[credential "https://github.com/smendola"]
+    helper =
+    helper = "!f() { unset GH_TOKEN GITHUB_TOKEN; GH_TOKEN=$(gh auth token --hostname github.com --user smendola) && export GH_TOKEN && gh auth git-credential \"$@\"; }; f"
+# Gist and Heroku keep store first. If it has no credentials, try gh or the Heroku CLI, respectively.
 [credential "https://gist.github.com"]
     helper = !/usr/bin/gh auth git-credential
 [credential "https://git.heroku.com"]
     helper = !heroku git:credentials
-[url "https://github.com/"]
-    insteadOf = git@github.com:
-    insteadOf = ssh://git@github.com/
-    helper = !heroku git:credentials
-[merge "keep-current"]
-	driver = true
-[credential "https://smendola@github.com"]
-	helper = 
-	helper = !GH_TOKEN=\"$(gh auth token --hostname github.com --user smendola)\" gh auth git-credential
-[credential "https://smendola@github.com"]
-    helper = 
-    helper = !GH_TOKEN=\"$(gh auth token --hostname github.com --user smendola)\" gh auth git-credential
