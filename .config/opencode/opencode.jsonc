@@ -392,14 +392,6 @@
         "type": "remote",
         "url": "https://fs-mcp.labs.onshape.app/mcp"
       }
-    },
-    "solidcraft": {
-      "command": [
-        "/tmp/.mount_solidcMfHMMm/usr/bin/solidcraft-cli",
-        "mcp"
-      ],
-      "enabled": true,
-      "type": "local"
     }
   },
   "plugin": [],

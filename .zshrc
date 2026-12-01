@@ -337,4 +337,4 @@ plasma_dbus_env() {
     return 1
   fi
 }
-plasma_dbus_env
+#plasma_dbus_env
