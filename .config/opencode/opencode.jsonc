@@ -319,7 +319,7 @@
 
       /*** External dev tools ***/
       "asana": {
-        "disabled": true,
+        "disabled": false,
         "type": "remote",
         "url": "https://mcp.asana.com/v2/mcp",
         "oauth": {
