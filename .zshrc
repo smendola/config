@@ -338,3 +338,7 @@ plasma_dbus_env() {
   fi
 }
 #plasma_dbus_env
+
+if (( $+functions[kde6] )) && [[ -z $WSLENV && ( $HERDR_ENV != 1 || $_herdr_local_pane == 1 ) ]]; then
+  kde6 || :
+fi
