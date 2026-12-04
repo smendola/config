@@ -15,6 +15,14 @@ PRESET_PATH = Path.home() / ".config/llama.cpp/models-preset.ini"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
 DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 8192
+PRESET_ALIASES = {
+    "c": "ctx-size",
+    "LLAMA_ARG_CTX_SIZE": "ctx-size",
+    "m": "model",
+    "LLAMA_ARG_MODEL": "model",
+    "mm": "mmproj",
+    "LLAMA_ARG_MMPROJ": "mmproj",
+}
 
 
 def jsonc_text(text):
@@ -72,7 +80,7 @@ def replace_jsonc_member(text, path, value):
 
 
 def parse_ini(path):
-    """Parse a simple INI file without interpolation, returning {section: {key: value}}."""
+    """Read model sections, applying llama-server's [*] defaults."""
     sections = {}
     current = None
     for line in path.read_text().splitlines():
@@ -84,8 +92,10 @@ def parse_ini(path):
             sections[current] = {}
         elif "=" in line and current is not None:
             k, _, v = line.partition("=")
-            sections[current][k.strip()] = v.strip()
-    return sections
+            key = k.strip()
+            sections[current][PRESET_ALIASES.get(key, key)] = v.strip()
+    defaults = sections.pop("*", {})
+    return {name: {**defaults, **values} for name, values in sections.items()}
 
 
 def ctx_label(ctx):
