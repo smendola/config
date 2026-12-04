@@ -4,7 +4,9 @@
 
 import json
 import re
+import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -13,6 +15,14 @@ PRESET_PATH = Path.home() / ".config/llama.cpp/models-preset.ini"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
 DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 8192
+PRESET_ALIASES = {
+    "c": "ctx-size",
+    "LLAMA_ARG_CTX_SIZE": "ctx-size",
+    "m": "model",
+    "LLAMA_ARG_MODEL": "model",
+    "mm": "mmproj",
+    "LLAMA_ARG_MMPROJ": "mmproj",
+}
 
 
 def jsonc_text(text):
@@ -70,7 +80,7 @@ def replace_jsonc_member(text, path, value):
 
 
 def parse_ini(path):
-    """Parse a simple INI file without interpolation, returning {section: {key: value}}."""
+    """Read model sections, applying llama-server's [*] defaults."""
     sections = {}
     current = None
     for line in path.read_text().splitlines():
@@ -82,8 +92,10 @@ def parse_ini(path):
             sections[current] = {}
         elif "=" in line and current is not None:
             k, _, v = line.partition("=")
-            sections[current][k.strip()] = v.strip()
-    return sections
+            key = k.strip()
+            sections[current][PRESET_ALIASES.get(key, key)] = v.strip()
+    defaults = sections.pop("*", {})
+    return {name: {**defaults, **values} for name, values in sections.items()}
 
 
 def ctx_label(ctx):
@@ -101,6 +113,53 @@ class DshDumper(yaml.SafeDumper):
 
 def is_vision(values):
     return bool(values.get("mmproj"))
+
+
+@lru_cache(maxsize=None)
+def probe_efforts(path):
+    try:
+        if not path.is_file():
+            raise FileNotFoundError("model file missing")
+        run = subprocess.run(
+            ["llama-gguf-efforts", str(path)], capture_output=True, text=True
+        )
+        if run.returncode:
+            detail = "\n".join(run.stderr.splitlines()[-4:])
+            raise ValueError(detail or f"probe exited with status {run.returncode}")
+        efforts = json.loads(run.stdout)
+        if not isinstance(efforts, list) or not all(isinstance(e, str) for e in efforts):
+            raise ValueError("invalid effort list")
+        return efforts, None
+    except (OSError, ValueError) as error:
+        return None, str(error)
+
+
+def sync_efforts(model, efforts):
+    reasoning = model.get("capabilities", {}).get("reasoning", {})
+    variants = model.get("variants", [])
+    removed = set(reasoning.get("effort", [])) - set(efforts)
+    for variant in variants.copy():
+        settings = variant.get("settings", {})
+        if variant["id"] in removed and settings.get("reasoningEffort") == variant["id"]:
+            del settings["reasoningEffort"]
+            if not settings:
+                del variant["settings"]
+            if set(variant) == {"id"}:
+                variants.remove(variant)
+    if efforts:
+        reasoning = model.setdefault("capabilities", {}).setdefault("reasoning", {})
+        reasoning.update(supported=True, effort=efforts)
+        by_id = {variant["id"]: variant for variant in variants}
+        for effort in efforts:
+            if effort not in by_id:
+                by_id[effort] = {"id": effort}
+                variants.append(by_id[effort])
+            by_id[effort].setdefault("settings", {})["reasoningEffort"] = effort
+        model["variants"] = variants
+    else:
+        reasoning.pop("effort", None)
+        if not variants:
+            model.pop("variants", None)
 
 
 def update_dsh(presets):
@@ -149,7 +208,8 @@ def main():
     config_text = OPENCODE_PATH.read_text()
     config = json.loads(jsonc_text(config_text))
 
-    existing_models = config["provider"]["llama-server"].get("models", {})
+    provider = config["providers"]["llama-server"]
+    existing_models = provider.get("models", {})
 
     models = {}
     for section, values in presets.items():
@@ -163,22 +223,28 @@ def main():
         else:
             merged["name"] = name
         merged["limit"] = {"context": ctx, "output": DEFAULT_OUTPUT}
-        if is_vision(values):
-            merged["attachment"] = True
-            merged["modalities"] = {"input": ["text", "image"], "output": ["text"]}
-        else:
-            merged.pop("attachment", None)
-            merged.pop("modalities", None)
+        if values.get("model"):
+            path = Path(values["model"]).expanduser().resolve()
+            efforts, error = probe_efforts(path)
+            if error is not None:
+                print(f"Warning: [{section}] {path}: {error}; keeping existing effort settings.", file=sys.stderr)
+            else:
+                sync_efforts(merged, efforts)
+        capabilities = merged.setdefault("capabilities", {})
+        capabilities["input"] = ["text", "image"] if is_vision(values) else ["text"]
+        capabilities["output"] = ["text"]
+        merged.pop("attachment", None)
+        merged.pop("modalities", None)
         models[section] = merged
         print(f"* {name}")
 
     # Replace the provider when models is absent, retaining support for new configs.
-    path = ["provider", "llama-server"]
-    if "models" in config["provider"]["llama-server"]:
+    path = ["providers", "llama-server"]
+    if "models" in provider:
         path.append("models")
         replacement = models
     else:
-        replacement = {**config["provider"]["llama-server"], "models": models}
+        replacement = {**provider, "models": models}
     OPENCODE_PATH.write_text(replace_jsonc_member(config_text, path, replacement))
     print(f"Updated {OPENCODE_PATH}.")
 
