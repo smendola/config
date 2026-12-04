@@ -29,6 +29,18 @@
             input:
               - text
               - image
+          - id: qwen4-35b/a3b-260k-think
+            name: Qwen4 35B/A3B 260K Think [260k]
+            contextWindow: 260000
+            input:
+              - text
+              - image
+          - id: qwen4-35b/a3b-100k-think
+            name: Qwen4 35B/A3B 100K Think [100k]
+            contextWindow: 100000
+            input:
+              - text
+              - image
           - id: qwen3.6-35b/a3b-think
             name: Qwen3.6 35B/A3B Think [260k]
             contextWindow: 260000

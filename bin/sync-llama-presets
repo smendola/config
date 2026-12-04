@@ -4,7 +4,9 @@
 
 import json
 import re
+import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -103,6 +105,47 @@ def is_vision(values):
     return bool(values.get("mmproj"))
 
 
+@lru_cache(maxsize=None)
+def probe_efforts(path):
+    try:
+        if not path.is_file():
+            raise FileNotFoundError("model file missing")
+        run = subprocess.run(
+            ["llama-gguf-efforts", str(path)], capture_output=True, text=True
+        )
+        if run.returncode:
+            detail = "\n".join(run.stderr.splitlines()[-4:])
+            raise ValueError(detail or f"probe exited with status {run.returncode}")
+        efforts = json.loads(run.stdout)
+        if not isinstance(efforts, list) or not all(isinstance(e, str) for e in efforts):
+            raise ValueError("invalid effort list")
+        return efforts, None
+    except (OSError, ValueError) as error:
+        return None, str(error)
+
+
+def sync_efforts(model, efforts):
+    reasoning = model.get("capabilities", {}).get("reasoning", {})
+    variants = model.get("variants", {})
+    for old in reasoning.get("effort", []):
+        variant = variants.get(old, {})
+        if old not in efforts and variant.get("reasoningEffort") == old:
+            del variant["reasoningEffort"]
+            if not variant:
+                del variants[old]
+    if efforts:
+        reasoning = model.setdefault("capabilities", {}).setdefault("reasoning", {})
+        reasoning.update(supported=True, effort=efforts)
+        # The legacy "provider" config also needs explicit variants.
+        variants = model.setdefault("variants", {})
+        for effort in efforts:
+            variants.setdefault(effort, {})["reasoningEffort"] = effort
+    else:
+        reasoning.pop("effort", None)
+        if not variants:
+            model.pop("variants", None)
+
+
 def update_dsh(presets):
     text = DSH_PATH.read_text()
     entries = yaml.safe_load(text)
@@ -163,6 +206,13 @@ def main():
         else:
             merged["name"] = name
         merged["limit"] = {"context": ctx, "output": DEFAULT_OUTPUT}
+        if values.get("model"):
+            path = Path(values["model"]).expanduser().resolve()
+            efforts, error = probe_efforts(path)
+            if error is not None:
+                print(f"Warning: [{section}] {path}: {error}; keeping existing effort settings.", file=sys.stderr)
+            else:
+                sync_efforts(merged, efforts)
         if is_vision(values):
             merged["attachment"] = True
             merged["modalities"] = {"input": ["text", "image"], "output": ["text"]}
