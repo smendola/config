@@ -427,7 +427,7 @@
       },
       "models": {
         "Qwen4-35B-A3B UD-IQ4_XS 100k": {
-          "name": "Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [100k]",
+          "name": "Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [100k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -473,7 +473,7 @@
           ]
         },
         "Qwen4-35B-A3B UD-IQ4_XS 200k": {
-          "name": "Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [200k]",
+          "name": "Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [200k]",
           "capabilities": {
             "tools": true,
             "input": [

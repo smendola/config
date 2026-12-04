@@ -104,8 +104,13 @@ def ctx_label(ctx):
     return f"{ctx // 1000}k"
 
 
-def auto_name(key, ctx):
-    return f"{key.replace('-', ' ').title()} [{ctx_label(ctx)}]"
+def auto_name(label, ctx, *, vision=False):
+    marker = " 👁️‍🗨️" if vision else ""
+    return f"{label}{marker} [{ctx_label(ctx)}]"
+
+
+def preset_label(section):
+    return section.replace("-", " ").title()
 
 
 class DshDumper(yaml.SafeDumper):
@@ -178,7 +183,6 @@ def basalt_models(existing):
         if ctx <= 0:
             raise ValueError(f"{BASALT_PATH}: sync needs a positive max-context for {alias}")
         model = dict(existing.get(alias, {}))
-        model.setdefault("name", alias)
         limit = model.setdefault("limit", {})
         limit["context"] = ctx
         limit.setdefault("output", min(24000, ctx))
@@ -192,6 +196,8 @@ def basalt_models(existing):
                 caps["input"].append("image")
         caps.setdefault("output", ["text"])
         caps.setdefault("tools", True)
+        label = Path(entry["model"]).stem.replace("-", " ")
+        model["name"] = auto_name(label, ctx, vision="image" in caps["input"])
         if Path(entry["model"]).name.lower().startswith("qwen4-35b-a3b-"):
             sync_efforts(model, ["low", "high", "xhigh"])
         models[alias] = model
@@ -219,7 +225,7 @@ def render_dsh(presets, basalt, basalt_url):
         ctx = int(values.get("ctx-size", 4096))
         merged = dict(existing.get(section, {}))
         merged["id"] = section
-        merged["name"] = auto_name(section, ctx)
+        merged["name"] = auto_name(preset_label(section), ctx)
         merged["contextWindow"] = ctx
         merged["input"] = ["text"] + (["image"] if is_vision(values) else [])
         models.append(merged)
@@ -280,14 +286,12 @@ def main():
     models = {}
     for section, values in presets.items():
         ctx = int(values.get("ctx-size", 4096))
-        name = auto_name(section, ctx)
+        vision = is_vision(values)
+        name = auto_name(preset_label(section), ctx, vision=vision)
         # Preserve any extra settings (e.g. "interleaved") already present
         # for this model; only overwrite the fields we manage.
         merged = dict(existing_models.get(section, {}))
-        if is_vision(values):
-            merged["name"] = name.replace(" [", " 👁️‍🗨️ [")
-        else:
-            merged["name"] = name
+        merged["name"] = name
         merged["limit"] = {"context": ctx, "output": DEFAULT_OUTPUT}
         if values.get("model"):
             path = Path(values["model"]).expanduser().resolve()
@@ -297,7 +301,7 @@ def main():
             else:
                 sync_efforts(merged, efforts)
         capabilities = merged.setdefault("capabilities", {})
-        capabilities["input"] = ["text", "image"] if is_vision(values) else ["text"]
+        capabilities["input"] = ["text", "image"] if vision else ["text"]
         capabilities["output"] = ["text"]
         merged.pop("attachment", None)
         merged.pop("modalities", None)

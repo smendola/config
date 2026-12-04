@@ -96,13 +96,13 @@
         apiKeyEnv: CUDA_LINUX_API_KEY
         models:
           - id: Qwen4-35B-A3B UD-IQ4_XS 100k
-            name: Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [100k]
+            name: Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [100k]
             contextWindow: 100000
             input:
               - text
               - image
           - id: Qwen4-35B-A3B UD-IQ4_XS 200k
-            name: Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [200k]
+            name: Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [200k]
             contextWindow: 200000
             input:
               - text
