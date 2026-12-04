@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""Find a Firefox profile by account identity or print its default startup directory."""
+
+import argparse
+import configparser
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "identity",
+        nargs="?",
+        help="Account email or display name (case-insensitive); omit for the default profile",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        help="Firefox data directory (default: auto-detect)",
+    )
+    args = parser.parse_args()
+    root = args.root
+    if root is None:
+        home = Path.home()
+        config = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config")
+        roots = [config / "mozilla/firefox", home / ".mozilla/firefox",
+                 home / "snap/firefox/common/.mozilla/firefox"]
+        root = next((path for path in roots if (path / "profiles.ini").is_file()), roots[0])
+    root = root.expanduser().resolve()
+    if not root.is_dir():
+        parser.error(f"not a directory: {root}")
+
+    # Include unregistered profiles and canonicalize symlink aliases.
+    candidates = {p.parent.resolve() for p in root.glob("*/signedInUser.json")}
+    defaults = set()
+    install_defaults = set()
+    ini = configparser.ConfigParser(interpolation=None)
+    try:
+        ini.read(root / "profiles.ini")
+        for section in ini.sections():
+            if section.startswith("Install"):
+                path = ini.get(section, "Default", fallback=None)
+                if path:
+                    install_defaults.add((root / path).resolve())
+            if not section.startswith("Profile"):
+                continue
+            path = ini.get(section, "Path", fallback=None)
+            if path:
+                directory = Path(path)
+                if ini.get(section, "IsRelative", fallback="1") == "1":
+                    directory = root / directory
+                candidates.add(directory.resolve())
+                if ini.get(section, "Default", fallback="0") == "1":
+                    defaults.add(directory.resolve())
+    except (OSError, configparser.Error) as error:
+        print(f"Cannot read profiles.ini: {error}", file=sys.stderr)
+        return 2
+
+    if args.identity is None:
+        defaults = install_defaults or defaults
+        if len(defaults) != 1:
+            print(
+                "Expected exactly one default profile directory in profiles.ini; "
+                f"found {len(defaults)}.",
+                file=sys.stderr,
+            )
+            return 1
+        directory = defaults.pop()
+        if not directory.is_dir():
+            print(f"Default profile directory does not exist: {directory}", file=sys.stderr)
+            return 1
+        print(directory)
+        return 0
+
+    matches = []
+    failed = False
+    for directory in sorted(candidates):
+        try:
+            data = json.loads((directory / "signedInUser.json").read_text())
+            account = data.get("accountData") or {}
+            profile = (account.get("profileCache") or {}).get("profile") or {}
+            identities = [account.get("email"), profile.get("email"), profile.get("displayName")]
+            if any(
+                isinstance(value, str) and value.casefold() == args.identity.casefold()
+                for value in identities
+            ):
+                matches.append(directory)
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError, AttributeError) as error:
+            print(f"Cannot read account metadata in {directory}: {error}", file=sys.stderr)
+            failed = True
+    for directory in matches:
+        print(directory)
+    if failed:
+        return 2
+    if not matches:
+        print(f"No matching Firefox profile for {args.identity!r}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
