@@ -647,6 +647,21 @@ freecad-mcp() {
 }
 
 kde6() {
+    local runtime session_env entry
+    runtime=$(loginctl show-user "$UID" -p RuntimePath --value) || return 1
+    if [[ ! -S "$runtime/bus" || -z "$runtime" ]]; then
+        print -u2 'kde6: no user session bus found'
+        return 1
+    fi
+    # Query the desktop user's manager, bypassing the sudo systemctl alias.
+    session_env=$(env XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus" systemctl --user show-environment) || return 1
+    export XDG_RUNTIME_DIR="$runtime" DBUS_SESSION_BUS_ADDRESS="unix:path=$runtime/bus"
+    for entry in "${(@f)session_env}"; do
+        case "$entry" in
+            DISPLAY=*|XAUTHORITY=*|WAYLAND_DISPLAY=*|XDG_CURRENT_DESKTOP=*|XDG_SESSION_TYPE=*)
+                export "$entry" ;;
+        esac
+    done
     export KDE_FULL_SESSION=true
     export KDE_SESSION_UID="$UID"
     export KDE_SESSION_VERSION=6
