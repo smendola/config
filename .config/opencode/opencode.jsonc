@@ -27,26 +27,17 @@
         "baseURL": "https://api.deepseek.com",
         "apiKey": "{env:DEEPSEEK_API_KEY}"
       }
-    },
+    }
+  },
+  "providers": {
     "llama-server": {
       "name": "llama-server cuda-linux:8080",
-      "package": "@opencode/ai/providers/openai-compatible",
       "models": {
         "bonsai-2.5-27b-think": {
           "name": "Bonsai 2.5 27B Think 👁️‍🗨️ [260k]",
           "limit": {
             "context": 260000,
             "output": 8192
-          },
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
           },
           "capabilities": {
             "reasoning": {
@@ -56,19 +47,36 @@
                 "medium",
                 "xhigh"
               ]
-            }
+            },
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "medium": {
-              "reasoningEffort": "medium"
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             }
-          }
+          ]
         },
         "qwen4-35b/a3b-260k-think": {
           "name": "Qwen4 35B/A3B 260K Think 👁️‍🗨️ [260k]",
@@ -84,29 +92,36 @@
                 "high",
                 "xhigh"
               ]
-            }
-          },
-          "attachment": true,
-          "modalities": {
+            },
             "input": [
               "text",
               "image"
             ],
             "output": [
               "text"
-            ]
+            ],
+            "tools": true
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "high": {
-              "reasoningEffort": "high"
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             }
-          }
+          ]
         },
         "qwen4-35b/a3b-100k-think": {
           "name": "Qwen4 35B/A3B 100K Think 👁️‍🗨️ [100k]",
@@ -122,29 +137,36 @@
                 "high",
                 "xhigh"
               ]
-            }
-          },
-          "attachment": true,
-          "modalities": {
+            },
             "input": [
               "text",
               "image"
             ],
             "output": [
               "text"
-            ]
+            ],
+            "tools": true
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "high": {
-              "reasoningEffort": "high"
+            {
+              "id": "high",
+              "settings": {
+                "reasoningEffort": "high"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             }
-          }
+          ]
         },
         "qwen3.6-35b/a3b-think": {
           "name": "Qwen3.6 35B/A3B Think [260k]",
@@ -155,7 +177,14 @@
           "capabilities": {
             "reasoning": {
               "supported": true
-            }
+            },
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
           }
         },
         "qwen3.8-27b-q4-think": {
@@ -172,19 +201,35 @@
                 "medium",
                 "xhigh"
               ]
-            }
+            },
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             },
-            "medium": {
-              "reasoningEffort": "medium"
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
             }
-          }
+          ]
         },
         "qwen3.8-27b-iq3-140-think": {
           "name": "Qwen3.8 27B Iq3 140 Think [140k]",
@@ -200,19 +245,35 @@
                 "medium",
                 "xhigh"
               ]
-            }
+            },
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             },
-            "medium": {
-              "reasoningEffort": "medium"
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
             }
-          }
+          ]
         },
         "qwen3.8-27b-iq4-think": {
           "name": "Qwen3.8 27B Iq4 Think [100k]",
@@ -228,19 +289,35 @@
                 "medium",
                 "xhigh"
               ]
-            }
+            },
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             },
-            "medium": {
-              "reasoningEffort": "medium"
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
             }
-          }
+          ]
         },
         "qwen3.8-27b-iq3-gsq-rco-think": {
           "name": "Qwen3.8 27B Iq3 Gsq Rco Think [100k]",
@@ -256,35 +333,41 @@
                 "medium",
                 "xhigh"
               ]
-            }
+            },
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             },
-            "medium": {
-              "reasoningEffort": "medium"
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
             }
-          }
+          ]
         },
         "qwen3.8-27b-iq3-gsq-rco-200-vision-think": {
           "name": "Qwen3.8 27B Iq3 Gsq Rco 200 Vision Think 👁️‍🗨️ [200k]",
           "limit": {
             "context": 200000,
             "output": 8192
-          },
-          "attachment": true,
-          "modalities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
           },
           "capabilities": {
             "reasoning": {
@@ -294,28 +377,44 @@
                 "medium",
                 "xhigh"
               ]
-            }
+            },
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true
           },
-          "variants": {
-            "low": {
-              "reasoningEffort": "low"
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
             },
-            "xhigh": {
-              "reasoningEffort": "xhigh"
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
             },
-            "medium": {
-              "reasoningEffort": "medium"
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
             }
-          }
+          ]
         }
       },
-      "options": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
         "baseURL": "http://cuda-linux:8080/v1",
         "apiKey": "not.needed"
       }
-    }
-  },
-  "providers": {
+    },
     "basalt": {
       "name": "Basalt",
       "package": "@opencode/ai/providers/openai-compatible",
