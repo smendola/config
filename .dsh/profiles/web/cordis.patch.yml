@@ -89,6 +89,24 @@
               - text
               - image
         displayName: (Poly)Strata
+      cuda-linux-basalt:
+        displayName: Basalt
+        api: openai-completions
+        baseURL: http://127.0.0.1:8080/v1
+        apiKeyEnv: CUDA_LINUX_API_KEY
+        models:
+          - id: Qwen4-35B-A3B UD-IQ4_XS 100k
+            name: Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [100k]
+            contextWindow: 100000
+            input:
+              - text
+              - image
+          - id: Qwen4-35B-A3B UD-IQ4_XS 200k
+            name: Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [200k]
+            contextWindow: 200000
+            input:
+              - text
+              - image
 - id: agent-default-model
   name: '@deepseek-ai/dsh-agent-default-model'
   config:

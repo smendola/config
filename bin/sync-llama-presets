@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # OC:CUDA-LINUX:sal:ses_de12803ecffePF1j9OvOap8b0K JSONC-safe model sync.
-"""Sync llama-server model presets into opencode.jsonc and dsh cordis.patch.yml."""
+"""Sync llama-server presets and Basalt models into OpenCode and DSH."""
 
 import json
 import re
 import subprocess
 import sys
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 
 import yaml
 
 PRESET_PATH = Path.home() / ".config/llama.cpp/models-preset.ini"
+BASALT_PATH = Path.home() / "repos/basalt/basalt_config.json"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
 DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 8192
@@ -162,7 +164,41 @@ def sync_efforts(model, efforts):
             model.pop("variants", None)
 
 
-def update_dsh(presets):
+def basalt_models(existing):
+    raw = json.loads(BASALT_PATH.read_text())
+    if raw.get("version") != 2 or not raw.get("models"):
+        raise ValueError(f"{BASALT_PATH}: expected a version 2 config with models")
+    models = {}
+    for entry in raw["models"]:
+        values = {**raw.get("engine", {}), **entry}
+        alias = entry.get("alias")
+        if not alias or alias in models:
+            raise ValueError(f"{BASALT_PATH}: sync needs a unique alias for {entry['model']}")
+        ctx = int(values.get("max-context", 0))
+        if ctx <= 0:
+            raise ValueError(f"{BASALT_PATH}: sync needs a positive max-context for {alias}")
+        model = dict(existing.get(alias, {}))
+        model.setdefault("name", alias)
+        limit = model.setdefault("limit", {})
+        limit["context"] = ctx
+        limit.setdefault("output", min(24000, ctx))
+        caps = model.setdefault("capabilities", {})
+        vision = values.get("vision", "off")
+        if vision == "off" or vision is False:
+            caps["input"] = ["text"]
+        else:
+            caps.setdefault("input", ["text", "image"])
+            if "image" not in caps["input"]:
+                caps["input"].append("image")
+        caps.setdefault("output", ["text"])
+        caps.setdefault("tools", True)
+        if Path(entry["model"]).name.lower().startswith("qwen4-35b-a3b-"):
+            sync_efforts(model, ["low", "high", "xhigh"])
+        models[alias] = model
+    return models
+
+
+def render_dsh(presets, basalt, basalt_url):
     text = DSH_PATH.read_text()
     entries = yaml.safe_load(text)
 
@@ -174,7 +210,8 @@ def update_dsh(presets):
             break
 
     entry = next(e for e in entries if e.get("id") == "llm-pi-ai")
-    provider = entry["config"]["providers"]["cuda-linux-llama"]
+    providers = entry["config"]["providers"]
+    provider = providers["cuda-linux-llama"]
     existing = {m["id"]: m for m in provider.get("models", [])}
 
     models = []
@@ -188,12 +225,41 @@ def update_dsh(presets):
         models.append(merged)
 
     provider["models"] = models
-    DSH_PATH.write_text(
-        header + yaml.dump(
-            entries, Dumper=DshDumper, sort_keys=False, allow_unicode=True
-        )
-    )
-    print(f"Updated {DSH_PATH}.")
+    provider = providers.setdefault("cuda-linux-basalt", {
+        "displayName": "Basalt", "api": "openai-completions",
+        "baseURL": basalt_url, "apiKeyEnv": "CUDA_LINUX_API_KEY",
+    })
+    existing = {m["id"]: m for m in provider.get("models", [])}
+    provider["models"] = [
+        {**existing.get(alias, {}), "id": alias, "name": model["name"],
+         "contextWindow": model["limit"]["context"],
+         "input": [m for m in model["capabilities"]["input"] if m in ("text", "image")]}
+        for alias, model in basalt.items()
+    ]
+    return header + yaml.dump(entries, Dumper=DshDumper, sort_keys=False, allow_unicode=True)
+
+
+def replace_models(text, key, provider, models):
+    path = ["providers", key]
+    if "models" in provider:
+        return replace_jsonc_member(text, path + ["models"], models)
+    return replace_jsonc_member(text, path, {**provider, "models": models})
+
+
+def write_changed(path, text):
+    path = path.resolve()
+    if path.read_text() == text:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w") as f:
+        temp = Path(f.name)
+        try:
+            f.write(text)
+            f.close()
+            temp.chmod(path.stat().st_mode)
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+    print(f"Updated {path}.")
 
 
 def main():
@@ -238,17 +304,15 @@ def main():
         models[section] = merged
         print(f"* {name}")
 
-    # Replace the provider when models is absent, retaining support for new configs.
-    path = ["providers", "llama-server"]
-    if "models" in provider:
-        path.append("models")
-        replacement = models
-    else:
-        replacement = {**provider, "models": models}
-    OPENCODE_PATH.write_text(replace_jsonc_member(config_text, path, replacement))
-    print(f"Updated {OPENCODE_PATH}.")
-
-    update_dsh(presets)
+    config_text = replace_models(config_text, "llama-server", provider, models)
+    provider = config["providers"]["basalt"]
+    basalt = basalt_models(provider.get("models", {}))
+    config_text = replace_models(config_text, "basalt", provider, basalt)
+    dsh_text = render_dsh(presets, basalt, provider["settings"]["baseURL"])
+    write_changed(OPENCODE_PATH, config_text)
+    write_changed(DSH_PATH, dsh_text)
+    for alias in basalt:
+        print(f"* Basalt: {alias}")
 
 
 if __name__ == "__main__":

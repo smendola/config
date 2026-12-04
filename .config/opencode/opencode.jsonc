@@ -426,8 +426,8 @@
         "reasoningField": "reasoning_content"
       },
       "models": {
-        "Qwen4-35B-A3B UD-IQ4_XS 100k": {
-          "name": "Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [100k]",
+        "Qwen3.8-Flash-Next UD-IQ3_XXS": {
+          "name": "Qwen3.8 Flash Next UD-IQ3_XXS [100k]",
           "capabilities": {
             "tools": true,
             "input": ["text", "image", "video"],
@@ -435,18 +435,6 @@
           },
           "limit": {
             "context": 100000,
-            "output": 24000
-          }
-        },
-        "Qwen4-35B-A3B UD-IQ4_XS 200k": {
-          "name": "Qwen4-35B-A3B UD-IQ4_XS 👁️‍🗨️ [200k]",
-          "capabilities": {
-            "tools": true,
-            "input": ["text", "image", "video"],
-            "output": ["text"]
-          },
-          "limit": {
-            "context": 200000,
             "output": 24000
           }
         }
