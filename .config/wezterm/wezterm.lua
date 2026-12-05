@@ -48,7 +48,7 @@ config.color_scheme = "Tokyo Night"
 --   background = "#000000",
 -- }
 
-config.font = wezterm.font('JetBrains Mono', { weight = 'ExtraLight' })
+config.font = wezterm.font('JetBrains Mono', { weight = 'Light' })
 config.char_select_font_size = 13.0
 config.char_select_font = wezterm.font('JetBrains Mono')
 
