@@ -2,6 +2,7 @@
 
 set -x -e
 
+mkdir -p ~/repos/
 cd ~/repos/
 test -d solidcraft || git clone --depth 1 https://github.com/tangency-labs/solidcraft
 cd solidcraft
