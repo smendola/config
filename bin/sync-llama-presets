@@ -4,6 +4,7 @@
 
 import json
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -127,6 +128,17 @@ def probe_efforts(path):
     try:
         if not path.is_file():
             raise FileNotFoundError("model file missing")
+        if path.suffix == ".basalt":
+            # Feed the same probe the pack's actual template, without copying weights.
+            from model_file import ModelFile
+            template = ModelFile(path).read("tokenizer/chat_template.jinja")
+            with tempfile.NamedTemporaryFile(suffix=".gguf") as tmp:
+                key = b"tokenizer.chat_template"
+                tmp.write(struct.pack("<4sIQQQ", b"GGUF", 3, 0, 1, len(key)))
+                tmp.write(key + struct.pack("<IQ", 8, len(template)) + template)
+                tmp.write(bytes(-tmp.tell() % 32))
+                tmp.flush()
+                return probe_efforts(Path(tmp.name))
         run = subprocess.run(
             ["llama-gguf-efforts", str(path)], capture_output=True, text=True
         )
@@ -137,7 +149,7 @@ def probe_efforts(path):
         if not isinstance(efforts, list) or not all(isinstance(e, str) for e in efforts):
             raise ValueError("invalid effort list")
         return efforts, None
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError) as error:
         return None, str(error)
 
 
@@ -170,6 +182,7 @@ def sync_efforts(model, efforts):
 
 
 def basalt_models(existing):
+    sys.path.insert(0, str(BASALT_PATH.parent / "tools"))
     raw = json.loads(BASALT_PATH.read_text())
     if raw.get("version") != 2 or not raw.get("models"):
         raise ValueError(f"{BASALT_PATH}: expected a version 2 config with models")
@@ -196,10 +209,14 @@ def basalt_models(existing):
                 caps["input"].append("image")
         caps.setdefault("output", ["text"])
         caps.setdefault("tools", True)
-        label = Path(entry["model"]).stem.replace("-", " ")
+        label = alias.removesuffix(f" {ctx_label(ctx)}").replace("-", " ")
         model["name"] = auto_name(label, ctx, vision="image" in caps["input"])
-        if Path(entry["model"]).name.lower().startswith("qwen4-35b-a3b-"):
-            sync_efforts(model, ["low", "high", "xhigh"])
+        path = (BASALT_PATH.parent / entry["model"]).resolve()
+        efforts, error = probe_efforts(path)
+        if error is None:
+            sync_efforts(model, efforts)
+        else:
+            print(f"Warning: [{alias}] {path}: {error}; keeping existing effort settings.", file=sys.stderr)
         models[alias] = model
     return models
 

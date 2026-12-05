@@ -96,14 +96,32 @@
         apiKeyEnv: CUDA_LINUX_API_KEY
         models:
           - id: Qwen4-35B-A3B UD-IQ4_XS 100k
-            name: Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [100k]
+            name: Qwen4 35B A3B UD IQ4_XS 👁️‍🗨️ [100k]
             contextWindow: 100000
             input:
               - text
               - image
           - id: Qwen4-35B-A3B UD-IQ4_XS 200k
-            name: Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [200k]
+            name: Qwen4 35B A3B UD IQ4_XS 👁️‍🗨️ [200k]
             contextWindow: 200000
+            input:
+              - text
+              - image
+          - id: Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M
+            name: Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [100k]
+            contextWindow: 100000
+            input:
+              - text
+              - image
+          - id: Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS
+            name: Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [100k]
+            contextWindow: 100000
+            input:
+              - text
+              - image
+          - id: Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S
+            name: Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [100k]
+            contextWindow: 100000
             input:
               - text
               - image

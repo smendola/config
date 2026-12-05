@@ -427,7 +427,7 @@
       },
       "models": {
         "Qwen4-35B-A3B UD-IQ4_XS 100k": {
-          "name": "Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [100k]",
+          "name": "Qwen4 35B A3B UD IQ4_XS 👁️‍🗨️ [100k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -473,7 +473,7 @@
           ]
         },
         "Qwen4-35B-A3B UD-IQ4_XS 200k": {
-          "name": "Qwen4 35B A3B UD IQ4_XS MTP 👁️‍🗨️ [200k]",
+          "name": "Qwen4 35B A3B UD IQ4_XS 👁️‍🗨️ [200k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -508,6 +508,141 @@
               "id": "high",
               "settings": {
                 "reasoningEffort": "high"
+              }
+            },
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
+            }
+          ]
+        },
+        "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
+          "limit": {
+            "context": 100000,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [100k]",
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
+            }
+          ]
+        },
+        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
+          "limit": {
+            "context": 100000,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [100k]",
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
+              }
+            },
+            {
+              "id": "xhigh",
+              "settings": {
+                "reasoningEffort": "xhigh"
+              }
+            }
+          ]
+        },
+        "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S": {
+          "limit": {
+            "context": 100000,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [100k]",
+          "variants": [
+            {
+              "id": "low",
+              "settings": {
+                "reasoningEffort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "settings": {
+                "reasoningEffort": "medium"
               }
             },
             {
