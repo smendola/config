@@ -19,6 +19,7 @@ alias rm='rm -i'
 alias type='builtin type -f'
 alias undos=dos2unix
 alias du='du -h'
+alias df='df -h'
 
 # Safe exec: verify command exists before replacing the shell process
 exec() {
