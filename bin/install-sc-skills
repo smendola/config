@@ -1,0 +1,10 @@
+#!/bin/bash
+
+set -x -e
+
+cd ~/repos/
+test -d solidcraft || git clone --depth 1 https://github.com/tangency-labs/solidcraft
+cd solidcraft
+git pull
+cp -r skills/solidcraft-{modeling,editing,checking,mechanisms,sheetmetal} ~/.config/opencode/skills/
+
