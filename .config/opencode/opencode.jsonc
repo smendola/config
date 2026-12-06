@@ -3,11 +3,11 @@
   "formatter": true,
   "lsp": true,
   "enabled_providers": [
-    "zai",
-    "deepseek",
-    "minimax",
+//    "zai",
+//    "deepseek",
+//    "minimax",
     "openai",
-    "llama-server",
+//    "llama-server",
     "strata",
     "basalt"
   ],
@@ -30,6 +30,24 @@
     }
   },
   "providers": {
+    "openai": {
+      "models": {
+        "gpt-6.1-terra": { "disabled": true },
+        "gpt-6.1-terra-fast": { "disabled": true },
+        "gpt-6.1-sol": { "disabled": true },
+        "gpt-6.1-sol-fast": { "disabled": true },
+        "gpt-6.1-sol-ultrafast": { "disabled": true },
+        "gpt-6-sol": { "disabled": true },
+        "gpt-6-sol-fast": { "disabled": true },
+        "gpt-6-luna": { "disabled": true },
+        "gpt-6-luna-fast": { "disabled": true },
+        "gpt-6-astra": { "disabled": true },
+        "gpt-6-astra-fast": { "disabled": true },
+        "gpt-6-astra-ultrafast": { "disabled": true },
+        "gpt-5.6-luna": { "disabled": true },
+        "gpt-5.6-luna-fast": { "disabled": true }
+      }
+    },
     "llama-server": {
       "name": "llama-server cuda-linux:8080",
       "models": {
@@ -68,96 +86,6 @@
               "id": "medium",
               "settings": {
                 "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
-        },
-        "qwen4-35b/a3b-260k-think": {
-          "name": "Qwen4 35B/A3B 260K Think 👁️‍🗨️ [260k]",
-          "limit": {
-            "context": 260000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            },
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
-        },
-        "qwen4-35b/a3b-100k-think": {
-          "name": "Qwen4 35B/A3B 100K Think 👁️‍🗨️ [100k]",
-          "limit": {
-            "context": 100000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            },
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
               }
             },
             {
@@ -427,7 +355,7 @@
       },
       "models": {
         "Qwen4-35B-A3B UD-IQ4_XS 100k": {
-          "name": "Qwen4 35B A3B UD IQ4_XS 👁️‍🗨️ [100k]",
+          "name": "Qwen4 35B A3B UD IQ4_XS 100k 👁️‍🗨️ [102k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -448,7 +376,7 @@
             }
           },
           "limit": {
-            "context": 100000,
+            "context": 102400,
             "output": 24000
           },
           "variants": [
@@ -473,7 +401,7 @@
           ]
         },
         "Qwen4-35B-A3B UD-IQ4_XS 200k": {
-          "name": "Qwen4 35B A3B UD IQ4_XS 👁️‍🗨️ [200k]",
+          "name": "Qwen4 35B A3B UD IQ4_XS 200k 👁️‍🗨️ [204k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -494,7 +422,7 @@
             }
           },
           "limit": {
-            "context": 200000,
+            "context": 204800,
             "output": 24000
           },
           "variants": [
@@ -520,7 +448,7 @@
         },
         "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
           "limit": {
-            "context": 100000,
+            "context": 102400,
             "output": 24000
           },
           "capabilities": {
@@ -541,7 +469,7 @@
               ]
             }
           },
-          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [100k]",
+          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]",
           "variants": [
             {
               "id": "low",
@@ -565,7 +493,7 @@
         },
         "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
           "limit": {
-            "context": 100000,
+            "context": 102400,
             "output": 24000
           },
           "capabilities": {
@@ -586,7 +514,7 @@
               ]
             }
           },
-          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [100k]",
+          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]",
           "variants": [
             {
               "id": "low",
@@ -610,7 +538,7 @@
         },
         "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S": {
           "limit": {
-            "context": 100000,
+            "context": 102400,
             "output": 24000
           },
           "capabilities": {
@@ -631,7 +559,7 @@
               ]
             }
           },
-          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [100k]",
+          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]",
           "variants": [
             {
               "id": "low",
@@ -869,6 +797,14 @@
         "type": "remote",
         "url": "https://fs-mcp.labs.onshape.app/mcp"
       }
+    },
+    "solidcraft": {
+      "command": [
+        "/tmp/.mount_solidcdfPcaB/usr/bin/solidcraft-cli",
+        "mcp"
+      ],
+      "enabled": true,
+      "type": "local"
     }
   },
   "plugin": [],
