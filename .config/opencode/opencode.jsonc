@@ -362,7 +362,7 @@
           "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]"
         },
         "Qwen4-35B-A3B-Looped-T3": {
-          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [32k]",
+          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -383,7 +383,7 @@
             }
           },
           "limit": {
-            "context": 32768,
+            "context": 204800,
             "output": 24000
           }
         }
