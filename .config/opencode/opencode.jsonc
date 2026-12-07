@@ -3,11 +3,12 @@
   "formatter": true,
   "lsp": true,
   "enabled_providers": [
-    "zai",
-    "deepseek",
-    "minimax",
+    "current-server",
+//    "zai",
+//    "deepseek",
+//    "minimax",
     "openai",
-    "llama-server",
+//    "llama-server",
     "strata",
     "basalt"
   ],
@@ -30,6 +31,140 @@
     }
   },
   "providers": {
+    "current-server": {
+      "name": "Current Server",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://cuda-linux:8080/v1"
+      },
+      "models": {
+        "Qwen4-35B-A3B UD-IQ4_XS 100k": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B UD IQ4_XS 100k 👁️‍🗨️ [102k]"
+        },
+        "Qwen4-35B-A3B UD-IQ4_XS 200k": {
+          "limit": {
+            "context": 204800
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B UD IQ4_XS 200k 👁️‍🗨️ [204k]"
+        },
+        "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]"
+        },
+        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
+        },
+        "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]"
+        },
+        "Qwen4-35B-A3B-Looped-T3": {
+          "limit": {
+            "context": 204800
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]"
+        },
+        "Qwen4-35B-A3B-UD-IQ2_S-Looped-T3": {
+          "limit": {
+            "context": 204800
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]"
+        }
+      }
+    },
+    "openai": {
+      "models": {
+        "gpt-6.1-terra": { "disabled": true },
+        "gpt-6.1-terra-fast": { "disabled": true },
+        "gpt-6.1-sol": { "disabled": true },
+        "gpt-6.1-sol-fast": { "disabled": true },
+        "gpt-6.1-sol-ultrafast": { "disabled": true },
+        "gpt-6-sol": { "disabled": true },
+        "gpt-6-sol-fast": { "disabled": true },
+        "gpt-6-luna": { "disabled": true },
+        "gpt-6-luna-fast": { "disabled": true },
+        "gpt-6-astra": { "disabled": true },
+        "gpt-6-astra-fast": { "disabled": true },
+        "gpt-6-astra-ultrafast": { "disabled": true },
+        "gpt-5.6-luna": { "disabled": true },
+        "gpt-5.6-luna-fast": { "disabled": true }
+      }
+    },
     "llama-server": {
       "name": "llama-server cuda-linux:8080",
       "models": {
@@ -56,117 +191,7 @@
               "text"
             ],
             "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
-        },
-        "qwen4-35b/a3b-260k-think": {
-          "name": "Qwen4 35B/A3B 260K Think 👁️‍🗨️ [260k]",
-          "limit": {
-            "context": 260000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            },
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
-        },
-        "qwen4-35b/a3b-100k-think": {
-          "name": "Qwen4 35B/A3B 100K Think 👁️‍🗨️ [100k]",
-          "limit": {
-            "context": 100000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            },
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
+          }
         },
         "qwen3.6-35b/a3b-think": {
           "name": "Qwen3.6 35B/A3B Think [260k]",
@@ -209,27 +234,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq3-140-think": {
           "name": "Qwen3.8 27B Iq3 140 Think [140k]",
@@ -253,27 +258,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq4-think": {
           "name": "Qwen3.8 27B Iq4 Think [100k]",
@@ -297,27 +282,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq3-gsq-rco-think": {
           "name": "Qwen3.8 27B Iq3 Gsq Rco Think [100k]",
@@ -341,27 +306,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq3-gsq-rco-200-vision-think": {
           "name": "Qwen3.8 27B Iq3 Gsq Rco 200 Vision Think 👁️‍🗨️ [200k]",
@@ -386,27 +331,7 @@
               "text"
             ],
             "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         }
       },
       "package": "@opencode/ai/providers/openai-compatible",
@@ -419,24 +344,215 @@
       "name": "Basalt",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:8080/v1"
+        "baseURL": "http://cuda-linux:8080/v1"
       },
       "compatibility": {
         "maxTokensField": "max_tokens",
         "reasoningField": "reasoning_content"
       },
       "models": {
-        "Qwen3.8-Flash-Next UD-IQ3_XXS": {
-          "name": "Qwen3.8 Flash Next UD-IQ3_XXS [100k]",
+        "Qwen4-35B-A3B UD-IQ4_XS 100k": {
+          "name": "Qwen4 35B A3B UD IQ4_XS 100k 👁️‍🗨️ [102k]",
           "capabilities": {
             "tools": true,
-            "input": ["text", "image", "video"],
-            "output": ["text"]
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
           },
           "limit": {
-            "context": 100000,
+            "context": 102400,
             "output": 24000
           }
+        },
+        "Qwen4-35B-A3B UD-IQ4_XS 200k": {
+          "name": "Qwen4 35B A3B UD IQ4_XS 200k 👁️‍🗨️ [204k]",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 204800,
+            "output": 24000
+          }
+        },
+        "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
+          "limit": {
+            "context": 102400,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]"
+        },
+        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
+          "limit": {
+            "context": 102400,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
+        },
+        "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S": {
+          "limit": {
+            "context": 102400,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]"
+        },
+        "Qwen4-35B-A3B-Looped-T3": {
+          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "limit": {
+            "context": 204800,
+            "output": 24000
+          }
+        },
+        "Qwen4-35B-A3B-UD-IQ2_S-Looped-T3": {
+          "limit": {
+            "context": 204800,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]"
+        },
+        "Qwen4-35B-A3B-UD-IQ2_S-NoLoop": {
+          "limit": {
+            "context": 204800,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen4 35B A3B UD IQ2_S NoLoop 👁️‍🗨️ [204k]"
         }
       }
     },
@@ -641,7 +757,7 @@
         }
       },
       "solidcraft": {
-        "disabled": true,
+        "disabled": false,
         "type": "local",
         "command": [
           "solidcraft-cli",
@@ -654,6 +770,14 @@
         "type": "remote",
         "url": "https://fs-mcp.labs.onshape.app/mcp"
       }
+    },
+    "solidcraft": {
+      "command": [
+        "/home/sal/.local/bin/solidcraft-cli",
+        "mcp"
+      ],
+      "enabled": true,
+      "type": "local"
     }
   },
   "plugin": [],

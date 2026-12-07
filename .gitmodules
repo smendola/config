@@ -1,0 +1,12 @@
+[submodule ".agents/skills/chrome-debugging-skill"]
+	path = .agents/skills/chrome-debugging-skill
+	url = https://github.com/smendola/chrome-debugging-skill.git
+[submodule ".agents/skills/electron-debug-skill"]
+	path = .agents/skills/electron-debug-skill
+	url = https://github.com/smendola/electron-debug-skill.git
+[submodule ".agents/skills/firefox-debugging-skill"]
+	path = .agents/skills/firefox-debugging-skill
+	url = https://github.com/smendola/firefox-debugging-skill.git
+[submodule ".agents/skills/private-secret-prompt-skill"]
+	path = .agents/skills/private-secret-prompt-skill
+	url = https://github.com/aurorareachire/private-secret-prompt-skill.git

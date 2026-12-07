@@ -58,6 +58,24 @@ if [[ "$cmd_path" == */homebrew/* || "$cmd_path" == */linuxbrew/* ]]; then
     exit 0
 fi
 
+# Check Bun global packages (the command name can differ from the package name)
+if bun_listing=$(bun pm ls -g 2>/dev/null); then
+    bun_header=${bun_listing%%$'\n'*}
+    bun_root=${bun_header% node_modules (*}/node_modules
+    if [[ "$bun_header" == *" node_modules ("* && "$real_path" == "$bun_root"/* ]]; then
+        pkg=${real_path#"$bun_root"/}
+        if [[ "$pkg" == @*/* ]]; then
+            scope=${pkg%%/*}
+            pkg=${pkg#*/}
+            pkg=$scope/${pkg%%/*}
+        else
+            pkg=${pkg%%/*}
+        fi
+        echo "bun add -g $pkg"
+        exit 0
+    fi
+fi
+
 # Check npm global
 if npm_root=$(npm root -g 2>/dev/null); then
     if [[ "$real_path" == "$npm_root"/* ]]; then
