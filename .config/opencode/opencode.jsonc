@@ -784,7 +784,7 @@
         }
       },
       "solidcraft": {
-        "disabled": true,
+        "disabled": false,
         "type": "local",
         "command": [
           "solidcraft-cli",
