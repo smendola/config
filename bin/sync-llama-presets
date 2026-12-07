@@ -156,29 +156,22 @@ def probe_efforts(path):
 def sync_efforts(model, efforts):
     reasoning = model.get("capabilities", {}).get("reasoning", {})
     variants = model.get("variants", [])
-    removed = set(reasoning.get("effort", [])) - set(efforts)
+    managed = set(reasoning.get("effort", [])) | set(efforts)
     for variant in variants.copy():
         settings = variant.get("settings", {})
-        if variant["id"] in removed and settings.get("reasoningEffort") == variant["id"]:
+        if variant["id"] in managed and settings.get("reasoningEffort") == variant["id"]:
             del settings["reasoningEffort"]
             if not settings:
                 del variant["settings"]
             if set(variant) == {"id"}:
                 variants.remove(variant)
+    if not variants:
+        model.pop("variants", None)
     if efforts:
         reasoning = model.setdefault("capabilities", {}).setdefault("reasoning", {})
         reasoning.update(supported=True, effort=efforts)
-        by_id = {variant["id"]: variant for variant in variants}
-        for effort in efforts:
-            if effort not in by_id:
-                by_id[effort] = {"id": effort}
-                variants.append(by_id[effort])
-            by_id[effort].setdefault("settings", {})["reasoningEffort"] = effort
-        model["variants"] = variants
     else:
         reasoning.pop("effort", None)
-        if not variants:
-            model.pop("variants", None)
 
 
 def basalt_models(existing):
