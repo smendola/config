@@ -119,6 +119,18 @@
             input:
               - text
               - image
+          - id: Qwen4-35B-A3B-UD-IQ2_S-Looped-T3
+            name: Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]
+            contextWindow: 204800
+            input:
+              - text
+              - image
+          - id: Qwen4-35B-A3B-UD-IQ2_S-NoLoop
+            name: Qwen4 35B A3B UD IQ2_S NoLoop 👁️‍🗨️ [204k]
+            contextWindow: 204800
+            input:
+              - text
+              - image
 - id: agent-default-model
   name: '@deepseek-ai/dsh-agent-default-model'
   config:
