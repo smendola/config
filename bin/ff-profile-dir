@@ -33,8 +33,7 @@ def main():
     if not root.is_dir():
         parser.error(f"not a directory: {root}")
 
-    # Include unregistered profiles and canonicalize symlink aliases.
-    candidates = {p.parent.resolve() for p in root.glob("*/signedInUser.json")}
+    candidates = set()
     defaults = set()
     install_defaults = set()
     ini = configparser.ConfigParser(interpolation=None)
@@ -74,6 +73,14 @@ def main():
             return 1
         print(directory)
         return 0
+
+    # Extra profiles may be unregistered. Skip profile-sync-daemon's copies
+    # during discovery; explicitly registered directories are already included.
+    for metadata in root.glob("*/signedInUser.json"):
+        name = metadata.parent.name
+        if name.endswith(("-backup", "-back-ovfs")) or "-backup-crashrecovery-" in name:
+            continue
+        candidates.add(metadata.parent.resolve())
 
     matches = []
     failed = False
