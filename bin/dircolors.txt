@@ -82,7 +82,7 @@ EXEC 1;32 # file with execute permission
 
 # symbolic link. (If you set this to 'target' instead of a
 # numerical value, the color is as for the file pointed to.)
-LINK 36
+LINK 3;36
 ORPHAN 1;31;40 # symlink to nonexistent file, or non-stat'able file
 MISSING 31 # nonexistent file pointed to by an orphan symlink
 
