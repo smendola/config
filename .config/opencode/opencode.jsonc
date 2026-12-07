@@ -121,6 +121,21 @@
           "capabilities": {
             "input": [
               "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]"
+        },
+        "Qwen4-35B-A3B-UD-IQ2_S-Looped-T3": {
+          "limit": {
+            "context": 204800
+          },
+          "capabilities": {
+            "input": [
+              "text",
               "image",
               "video"
             ],
@@ -128,7 +143,7 @@
               "text"
             ]
           },
-          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]"
+          "name": "Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]"
         }
       }
     },
@@ -488,6 +503,31 @@
             "context": 204800,
             "output": 24000
           }
+        },
+        "Qwen4-35B-A3B-UD-IQ2_S-Looped-T3": {
+          "limit": {
+            "context": 204800,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]"
         }
       }
     },
