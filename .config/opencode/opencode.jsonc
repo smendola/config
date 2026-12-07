@@ -3,6 +3,7 @@
   "formatter": true,
   "lsp": true,
   "enabled_providers": [
+    "current-server",
 //    "zai",
 //    "deepseek",
 //    "minimax",
@@ -30,6 +31,107 @@
     }
   },
   "providers": {
+    "current-server": {
+      "name": "Current Server",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://cuda-linux:8080/v1"
+      },
+      "models": {
+        "Qwen4-35B-A3B UD-IQ4_XS 100k": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B UD IQ4_XS 100k 👁️‍🗨️ [102k]"
+        },
+        "Qwen4-35B-A3B UD-IQ4_XS 200k": {
+          "limit": {
+            "context": 204800
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B UD IQ4_XS 200k 👁️‍🗨️ [204k]"
+        },
+        "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]"
+        },
+        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
+        },
+        "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S": {
+          "limit": {
+            "context": 102400
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]"
+        },
+        "Qwen4-35B-A3B-Looped-T3": {
+          "limit": {
+            "context": 204800
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]"
+        }
+      }
+    },
     "openai": {
       "models": {
         "gpt-6.1-terra": { "disabled": true },

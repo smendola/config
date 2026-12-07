@@ -2,12 +2,14 @@
 # OC:CUDA-LINUX:sal:ses_de12803ecffePF1j9OvOap8b0K JSONC-safe model sync.
 """Sync llama-server presets and Basalt models into OpenCode and DSH."""
 
+import argparse
 import json
 import re
 import struct
 import subprocess
 import sys
 import tempfile
+from urllib.request import urlopen
 from functools import lru_cache
 from pathlib import Path
 
@@ -18,6 +20,7 @@ BASALT_PATH = Path.home() / "repos/basalt/basalt_config.json"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
 DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 8192
+CURRENT_SERVER = "http://cuda-linux:8080/v1"
 PRESET_ALIASES = {
     "c": "ctx-size",
     "LLAMA_ARG_CTX_SIZE": "ctx-size",
@@ -43,8 +46,8 @@ def jsonc_text(text):
     )
 
 
-def replace_jsonc_member(text, path, value):
-    """Replace an existing member without reserializing unrelated config."""
+def replace_jsonc_member(text, path, value, *, prepend=False):
+    """Replace a member, or prepend members/items to its container, retaining surrounding JSONC."""
     cleaned = jsonc_text(text)
     decoder = json.JSONDecoder()
 
@@ -70,6 +73,11 @@ def replace_jsonc_member(text, path, value):
                     line_start = text.rfind("\n", 0, pos) + 1
                     indent = re.match(r"[ \t]*", text[line_start:pos])[0]
                     replacement = json.dumps(value, indent=2, ensure_ascii=False)
+                    if prepend:
+                        if replacement[0] != cleaned[start] or cleaned[start] not in "{[":
+                            raise ValueError(f"Expected matching containers at {path}")
+                        items = replacement[1:-1].rstrip().replace("\n", "\n" + indent)
+                        return text[:start + 1] + items + "," + text[start + 1:]
                     replacement = replacement.replace("\n", "\n" + indent)
                     return text[:start] + replacement + text[end:]
                 pos = start
@@ -107,7 +115,8 @@ def ctx_label(ctx):
 
 def auto_name(label, ctx, *, vision=False):
     marker = " 👁️‍🗨️" if vision else ""
-    return f"{label}{marker} [{ctx_label(ctx)}]"
+    suffix = f" [{ctx_label(ctx)}]" if ctx is not None else ""
+    return f"{label}{marker}{suffix}"
 
 
 def preset_label(section):
@@ -278,7 +287,63 @@ def write_changed(path, text):
     print(f"Updated {path}.")
 
 
+def sync_current_server():
+    url = CURRENT_SERVER + "/models"
+    try:
+        with urlopen(url, timeout=15) as response:
+            inventory = json.load(response)
+        if not isinstance(inventory, dict) or not isinstance(inventory.get("data"), list):
+            raise ValueError("expected an OpenAI model list with a data array")
+        models = {}
+        for row in inventory["data"]:
+            model_id = row.get("id") if isinstance(row, dict) else None
+            if not isinstance(model_id, str) or not model_id.strip() or model_id in models:
+                raise ValueError("expected a unique nonempty model id")
+            model = {}
+            label = row.get("name")
+            if not isinstance(label, str) or not label.strip():
+                label = model_id
+            context = (row.get("meta") or {}).get("n_ctx") or row.get("context_length")
+            if type(context) is int and context > 0:
+                model["limit"] = {"context": context}
+                label = label.removesuffix(f" {ctx_label(context)}")
+            else:
+                context = None
+            architecture = row.get("architecture") or {}
+            for direction in ("input", "output"):
+                modes = architecture.get(direction + "_modalities")
+                if isinstance(modes, list):
+                    known = [m for m in modes if m in ("text", "image", "video", "audio", "pdf")]
+                    if known:
+                        model.setdefault("capabilities", {})[direction] = known
+            inputs = model.get("capabilities", {}).get("input", [])
+            model["name"] = auto_name(label.replace("-", " "), context, vision="image" in inputs or "video" in inputs)
+            models[model_id] = model
+    except (OSError, ValueError, AttributeError) as error:
+        sys.exit(f"{url}: {error}")
+
+    key = "current-server"
+    text = OPENCODE_PATH.read_text()
+    config = json.loads(jsonc_text(text))
+    if key in config["providers"]:
+        text = replace_models(text, key, config["providers"][key], models)
+    else:
+        provider = {"name": "Current Server", "package": "@opencode/ai/providers/openai-compatible",
+                    "settings": {"baseURL": CURRENT_SERVER}, "models": models}
+        text = replace_jsonc_member(text, ["providers"], {key: provider}, prepend=True)
+    if "enabled_providers" in config and key not in config["enabled_providers"]:
+        text = replace_jsonc_member(text, ["enabled_providers"], [key], prepend=True)
+    write_changed(OPENCODE_PATH, text)
+    print(f"{key}: {len(models)} models from {url}")
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--current-server", action="store_true",
+                        help="sync only the live cuda-linux:8080 model list into OpenCode")
+    if parser.parse_args().current_server:
+        sync_current_server()
+        return
     if not PRESET_PATH.exists():
         sys.exit(f"Preset file not found: {PRESET_PATH}")
     if not OPENCODE_PATH.exists():
