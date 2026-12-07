@@ -74,27 +74,7 @@
               "text"
             ],
             "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
+          }
         },
         "qwen3.6-35b/a3b-think": {
           "name": "Qwen3.6 35B/A3B Think [260k]",
@@ -137,27 +117,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq3-140-think": {
           "name": "Qwen3.8 27B Iq3 140 Think [140k]",
@@ -181,27 +141,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq4-think": {
           "name": "Qwen3.8 27B Iq4 Think [100k]",
@@ -225,27 +165,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq3-gsq-rco-think": {
           "name": "Qwen3.8 27B Iq3 Gsq Rco Think [100k]",
@@ -269,27 +189,7 @@
             "output": [
               "text"
             ]
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         },
         "qwen3.8-27b-iq3-gsq-rco-200-vision-think": {
           "name": "Qwen3.8 27B Iq3 Gsq Rco 200 Vision Think 👁️‍🗨️ [200k]",
@@ -314,27 +214,7 @@
               "text"
             ],
             "tools": true
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            }
-          ]
+          }
         }
       },
       "package": "@opencode/ai/providers/openai-compatible",
@@ -378,27 +258,7 @@
           "limit": {
             "context": 102400,
             "output": 24000
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
+          }
         },
         "Qwen4-35B-A3B UD-IQ4_XS 200k": {
           "name": "Qwen4 35B A3B UD IQ4_XS 200k 👁️‍🗨️ [204k]",
@@ -424,27 +284,7 @@
           "limit": {
             "context": 204800,
             "output": 24000
-          },
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "high",
-              "settings": {
-                "reasoningEffort": "high"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
+          }
         },
         "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
           "limit": {
@@ -469,27 +309,7 @@
               ]
             }
           },
-          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]",
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
+          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]"
         },
         "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
           "limit": {
@@ -514,27 +334,7 @@
               ]
             }
           },
-          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]",
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
-            }
-          ]
+          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
         },
         "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S": {
           "limit": {
@@ -559,27 +359,33 @@
               ]
             }
           },
-          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]",
-          "variants": [
-            {
-              "id": "low",
-              "settings": {
-                "reasoningEffort": "low"
-              }
-            },
-            {
-              "id": "medium",
-              "settings": {
-                "reasoningEffort": "medium"
-              }
-            },
-            {
-              "id": "xhigh",
-              "settings": {
-                "reasoningEffort": "xhigh"
-              }
+          "name": "Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]"
+        },
+        "Qwen4-35B-A3B-Looped-T3": {
+          "name": "Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image",
+              "video"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
             }
-          ]
+          },
+          "limit": {
+            "context": 204800,
+            "output": 24000
+          }
         }
       }
     },
@@ -784,7 +590,7 @@
         }
       },
       "solidcraft": {
-        "disabled": true,
+        "disabled": false,
         "type": "local",
         "command": [
           "solidcraft-cli",
