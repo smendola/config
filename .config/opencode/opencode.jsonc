@@ -800,7 +800,7 @@
     },
     "solidcraft": {
       "command": [
-        "/tmp/.mount_solidcdfPcaB/usr/bin/solidcraft-cli",
+        "/home/sal/.local/bin/solidcraft-cli",
         "mcp"
       ],
       "enabled": true,
