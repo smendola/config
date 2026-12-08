@@ -19,6 +19,7 @@ alias rm='rm -i'
 alias type='builtin type -f'
 alias undos=dos2unix
 alias du='du -h'
+alias df='df -h'
 
 # Safe exec: verify command exists before replacing the shell process
 exec() {
@@ -647,8 +648,44 @@ freecad-mcp() {
 }
 
 kde6() {
-    export KDE_FULL_SESSION=true
-    export KDE_SESSION_UID="$UID"
-    export KDE_SESSION_VERSION=6
-    export KDE_APPLICATIONS_AS_SCOPE=1
+    emulate -L zsh
+    [[ -z $SSH_CONNECTION$SSH_CLIENT$SSH_TTY ]] || return 1
+    local pid entry key dpy sock
+    local -A desktop selected
+    local -a pids
+    pids=("${(@f)$(command pgrep -u "$UID" -x plasmashell 2>/dev/null)}")
+    for pid in "${pids[@]}"; do
+        [[ -n $pid && -r /proc/$pid/environ ]] || continue
+        desktop=()
+        while IFS= read -r -d '' entry; do
+            case ${entry%%=*} in
+                DISPLAY|XAUTHORITY|WAYLAND_DISPLAY|ICEAUTHORITY|SESSION_MANAGER|DBUS_SESSION_BUS_ADDRESS|DESKTOP_SESSION|XDG_*|KDE_*|QT_*|XKB_DEFAULT_*|GDK_BACKEND|GTK_*|_JAVA_AWT_*|PAM_KWALLET5_LOGIN)
+                    desktop[${entry%%=*}]=${entry#*=} ;;
+            esac
+        done < /proc/$pid/environ
+        [[ ${desktop[KDE_SESSION_VERSION]} == 6 && ${desktop[KDE_FULL_SESSION]} == true ]] || continue
+        dpy=${desktop[DISPLAY]}
+        sock=${desktop[WAYLAND_DISPLAY]}
+        [[ -n $dpy$sock ]] || continue
+        # A set display is a constraint, including when both protocols are set.
+        [[ -z $DISPLAY || ${DISPLAY%.0} == ${dpy%.0} ]] || continue
+        [[ -z $WAYLAND_DISPLAY || $WAYLAND_DISPLAY == "$sock" ]] || continue
+        if [[ -z $DISPLAY$WAYLAND_DISPLAY ]]; then
+            [[ -n $XDG_SESSION_ID && $XDG_SESSION_ID == ${desktop[XDG_SESSION_ID]} ]] || continue
+        fi
+        [[ $sock == /* || -z $sock ]] || sock=${desktop[XDG_RUNTIME_DIR]}/$sock
+        [[ -z $sock || -S $sock ]] || continue
+        (( ${#selected} == 0 )) || return 1  # Ambiguous desktop.
+        selected=("${(@kv)desktop}")
+    done
+    (( ${#selected} )) || return 1
+    for key in "${(@k)selected}"; do
+        case $key in
+            XDG_SESSION_ID|XDG_SESSION_CLASS|XDG_SEAT*|XDG_VTNR|XDG_SESSION_PATH|XDG_ACTIVATION_TOKEN) continue ;;
+            DISPLAY) [[ -z $DISPLAY ]] || continue ;;  # Preserve an explicit screen.
+        esac
+        [[ ${(tP)key} == *export* && ${(P)key} == "${selected[$key]}" ]] ||
+            export "$key=${selected[$key]}"
+    done
+    return 0
 }

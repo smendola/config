@@ -1,20 +1,31 @@
 #!/usr/bin/env python3
 # OC:CUDA-LINUX:sal:ses_de12803ecffePF1j9OvOap8b0K JSONC-safe model sync.
-"""Sync llama-server model presets into opencode.jsonc and dsh cordis.patch.yml."""
+"""Sync llama-server presets and Basalt models into OpenCode and DSH.
 
+BASALT_HOME selects the Basalt checkout (default: ~/repos/basalt).
+"""
+
+import argparse
 import json
+import os
 import re
+import struct
 import subprocess
 import sys
+import tempfile
+from urllib.request import urlopen
 from functools import lru_cache
 from pathlib import Path
 
 import yaml
 
 PRESET_PATH = Path.home() / ".config/llama.cpp/models-preset.ini"
+BASALT_HOME = Path(os.environ.get("BASALT_HOME") or "~/repos/basalt").expanduser().resolve()
+BASALT_PATH = BASALT_HOME / "basalt_config.json"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
 DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 8192
+CURRENT_SERVER = "http://cuda-linux:8080/v1"
 PRESET_ALIASES = {
     "c": "ctx-size",
     "LLAMA_ARG_CTX_SIZE": "ctx-size",
@@ -40,8 +51,8 @@ def jsonc_text(text):
     )
 
 
-def replace_jsonc_member(text, path, value):
-    """Replace an existing member without reserializing unrelated config."""
+def replace_jsonc_member(text, path, value, *, prepend=False):
+    """Replace a member, or prepend members/items to its container, retaining surrounding JSONC."""
     cleaned = jsonc_text(text)
     decoder = json.JSONDecoder()
 
@@ -67,6 +78,11 @@ def replace_jsonc_member(text, path, value):
                     line_start = text.rfind("\n", 0, pos) + 1
                     indent = re.match(r"[ \t]*", text[line_start:pos])[0]
                     replacement = json.dumps(value, indent=2, ensure_ascii=False)
+                    if prepend:
+                        if replacement[0] != cleaned[start] or cleaned[start] not in "{[":
+                            raise ValueError(f"Expected matching containers at {path}")
+                        items = replacement[1:-1].rstrip().replace("\n", "\n" + indent)
+                        return text[:start + 1] + items + "," + text[start + 1:]
                     replacement = replacement.replace("\n", "\n" + indent)
                     return text[:start] + replacement + text[end:]
                 pos = start
@@ -102,8 +118,14 @@ def ctx_label(ctx):
     return f"{ctx // 1000}k"
 
 
-def auto_name(key, ctx):
-    return f"{key.replace('-', ' ').title()} [{ctx_label(ctx)}]"
+def auto_name(label, ctx, *, vision=False):
+    marker = " 👁️‍🗨️" if vision else ""
+    suffix = f" [{ctx_label(ctx)}]" if ctx is not None else ""
+    return f"{label}{marker}{suffix}"
+
+
+def preset_label(section):
+    return section.replace("-", " ").title()
 
 
 class DshDumper(yaml.SafeDumper):
@@ -120,6 +142,17 @@ def probe_efforts(path):
     try:
         if not path.is_file():
             raise FileNotFoundError("model file missing")
+        if path.suffix == ".basalt":
+            # Feed the same probe the pack's actual template, without copying weights.
+            from model_file import ModelFile
+            template = ModelFile(path).read("tokenizer/chat_template.jinja")
+            with tempfile.NamedTemporaryFile(suffix=".gguf") as tmp:
+                key = b"tokenizer.chat_template"
+                tmp.write(struct.pack("<4sIQQQ", b"GGUF", 3, 0, 1, len(key)))
+                tmp.write(key + struct.pack("<IQ", 8, len(template)) + template)
+                tmp.write(bytes(-tmp.tell() % 32))
+                tmp.flush()
+                return probe_efforts(Path(tmp.name))
         run = subprocess.run(
             ["llama-gguf-efforts", str(path)], capture_output=True, text=True
         )
@@ -130,39 +163,72 @@ def probe_efforts(path):
         if not isinstance(efforts, list) or not all(isinstance(e, str) for e in efforts):
             raise ValueError("invalid effort list")
         return efforts, None
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, KeyError) as error:
         return None, str(error)
 
 
 def sync_efforts(model, efforts):
     reasoning = model.get("capabilities", {}).get("reasoning", {})
     variants = model.get("variants", [])
-    removed = set(reasoning.get("effort", [])) - set(efforts)
+    managed = set(reasoning.get("effort", [])) | set(efforts)
     for variant in variants.copy():
         settings = variant.get("settings", {})
-        if variant["id"] in removed and settings.get("reasoningEffort") == variant["id"]:
+        if variant["id"] in managed and settings.get("reasoningEffort") == variant["id"]:
             del settings["reasoningEffort"]
             if not settings:
                 del variant["settings"]
             if set(variant) == {"id"}:
                 variants.remove(variant)
+    if not variants:
+        model.pop("variants", None)
     if efforts:
         reasoning = model.setdefault("capabilities", {}).setdefault("reasoning", {})
         reasoning.update(supported=True, effort=efforts)
-        by_id = {variant["id"]: variant for variant in variants}
-        for effort in efforts:
-            if effort not in by_id:
-                by_id[effort] = {"id": effort}
-                variants.append(by_id[effort])
-            by_id[effort].setdefault("settings", {})["reasoningEffort"] = effort
-        model["variants"] = variants
     else:
         reasoning.pop("effort", None)
-        if not variants:
-            model.pop("variants", None)
 
 
-def update_dsh(presets):
+def basalt_models(existing):
+    sys.path.insert(0, str(BASALT_PATH.parent / "tools"))
+    raw = json.loads(BASALT_PATH.read_text())
+    if raw.get("version") != 2 or not raw.get("models"):
+        raise ValueError(f"{BASALT_PATH}: expected a version 2 config with models")
+    models = {}
+    for entry in raw["models"]:
+        values = {**raw.get("engine", {}), **entry}
+        alias = entry.get("alias")
+        if not alias or alias in models:
+            raise ValueError(f"{BASALT_PATH}: sync needs a unique alias for {entry['model']}")
+        ctx = int(values.get("max-context", 0))
+        if ctx <= 0:
+            raise ValueError(f"{BASALT_PATH}: sync needs a positive max-context for {alias}")
+        model = dict(existing.get(alias, {}))
+        limit = model.setdefault("limit", {})
+        limit["context"] = ctx
+        limit.setdefault("output", min(24000, ctx))
+        caps = model.setdefault("capabilities", {})
+        vision = values.get("vision", "off")
+        if vision == "off" or vision is False:
+            caps["input"] = ["text"]
+        else:
+            caps.setdefault("input", ["text", "image"])
+            if "image" not in caps["input"]:
+                caps["input"].append("image")
+        caps.setdefault("output", ["text"])
+        caps.setdefault("tools", True)
+        label = alias.removesuffix(f" {ctx_label(ctx)}").replace("-", " ")
+        model["name"] = auto_name(label, ctx, vision="image" in caps["input"])
+        path = (BASALT_PATH.parent / entry["model"]).resolve()
+        efforts, error = probe_efforts(path)
+        if error is None:
+            sync_efforts(model, efforts)
+        else:
+            print(f"Warning: [{alias}] {path}: {error}; keeping existing effort settings.", file=sys.stderr)
+        models[alias] = model
+    return models
+
+
+def render_dsh(presets, basalt, basalt_url):
     text = DSH_PATH.read_text()
     entries = yaml.safe_load(text)
 
@@ -174,7 +240,8 @@ def update_dsh(presets):
             break
 
     entry = next(e for e in entries if e.get("id") == "llm-pi-ai")
-    provider = entry["config"]["providers"]["cuda-linux-llama"]
+    providers = entry["config"]["providers"]
+    provider = providers["cuda-linux-llama"]
     existing = {m["id"]: m for m in provider.get("models", [])}
 
     models = []
@@ -182,21 +249,106 @@ def update_dsh(presets):
         ctx = int(values.get("ctx-size", 4096))
         merged = dict(existing.get(section, {}))
         merged["id"] = section
-        merged["name"] = auto_name(section, ctx)
+        merged["name"] = auto_name(preset_label(section), ctx)
         merged["contextWindow"] = ctx
         merged["input"] = ["text"] + (["image"] if is_vision(values) else [])
         models.append(merged)
 
     provider["models"] = models
-    DSH_PATH.write_text(
-        header + yaml.dump(
-            entries, Dumper=DshDumper, sort_keys=False, allow_unicode=True
-        )
-    )
-    print(f"Updated {DSH_PATH}.")
+    provider = providers.setdefault("cuda-linux-basalt", {
+        "displayName": "Basalt", "api": "openai-completions",
+        "baseURL": basalt_url, "apiKeyEnv": "CUDA_LINUX_API_KEY",
+    })
+    existing = {m["id"]: m for m in provider.get("models", [])}
+    provider["models"] = [
+        {**existing.get(alias, {}), "id": alias, "name": model["name"],
+         "contextWindow": model["limit"]["context"],
+         "input": [m for m in model["capabilities"]["input"] if m in ("text", "image")]}
+        for alias, model in basalt.items()
+    ]
+    return header + yaml.dump(entries, Dumper=DshDumper, sort_keys=False, allow_unicode=True)
+
+
+def replace_models(text, key, provider, models):
+    path = ["providers", key]
+    if "models" in provider:
+        return replace_jsonc_member(text, path + ["models"], models)
+    return replace_jsonc_member(text, path, {**provider, "models": models})
+
+
+def write_changed(path, text):
+    path = path.resolve()
+    if path.read_text() == text:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w") as f:
+        temp = Path(f.name)
+        try:
+            f.write(text)
+            f.close()
+            temp.chmod(path.stat().st_mode)
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
+    print(f"Updated {path}.")
+
+
+def sync_current_server():
+    url = CURRENT_SERVER + "/models"
+    try:
+        with urlopen(url, timeout=15) as response:
+            inventory = json.load(response)
+        if not isinstance(inventory, dict) or not isinstance(inventory.get("data"), list):
+            raise ValueError("expected an OpenAI model list with a data array")
+        models = {}
+        for row in inventory["data"]:
+            model_id = row.get("id") if isinstance(row, dict) else None
+            if not isinstance(model_id, str) or not model_id.strip() or model_id in models:
+                raise ValueError("expected a unique nonempty model id")
+            model = {}
+            label = row.get("name")
+            if not isinstance(label, str) or not label.strip():
+                label = model_id
+            context = (row.get("meta") or {}).get("n_ctx") or row.get("context_length")
+            if type(context) is int and context > 0:
+                model["limit"] = {"context": context}
+                label = label.removesuffix(f" {ctx_label(context)}")
+            else:
+                context = None
+            architecture = row.get("architecture") or {}
+            for direction in ("input", "output"):
+                modes = architecture.get(direction + "_modalities")
+                if isinstance(modes, list):
+                    known = [m for m in modes if m in ("text", "image", "video", "audio", "pdf")]
+                    if known:
+                        model.setdefault("capabilities", {})[direction] = known
+            inputs = model.get("capabilities", {}).get("input", [])
+            model["name"] = auto_name(label.replace("-", " "), context, vision="image" in inputs or "video" in inputs)
+            models[model_id] = model
+    except (OSError, ValueError, AttributeError) as error:
+        sys.exit(f"{url}: {error}")
+
+    key = "current-server"
+    text = OPENCODE_PATH.read_text()
+    config = json.loads(jsonc_text(text))
+    if key in config["providers"]:
+        text = replace_models(text, key, config["providers"][key], models)
+    else:
+        provider = {"name": "Current Server", "package": "@opencode/ai/providers/openai-compatible",
+                    "settings": {"baseURL": CURRENT_SERVER}, "models": models}
+        text = replace_jsonc_member(text, ["providers"], {key: provider}, prepend=True)
+    if "enabled_providers" in config and key not in config["enabled_providers"]:
+        text = replace_jsonc_member(text, ["enabled_providers"], [key], prepend=True)
+    write_changed(OPENCODE_PATH, text)
+    print(f"{key}: {len(models)} models from {url}")
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--current-server", action="store_true",
+                        help="sync only the live cuda-linux:8080 model list into OpenCode")
+    if parser.parse_args().current_server:
+        sync_current_server()
+        return
     if not PRESET_PATH.exists():
         sys.exit(f"Preset file not found: {PRESET_PATH}")
     if not OPENCODE_PATH.exists():
@@ -214,14 +366,12 @@ def main():
     models = {}
     for section, values in presets.items():
         ctx = int(values.get("ctx-size", 4096))
-        name = auto_name(section, ctx)
+        vision = is_vision(values)
+        name = auto_name(preset_label(section), ctx, vision=vision)
         # Preserve any extra settings (e.g. "interleaved") already present
         # for this model; only overwrite the fields we manage.
         merged = dict(existing_models.get(section, {}))
-        if is_vision(values):
-            merged["name"] = name.replace(" [", " 👁️‍🗨️ [")
-        else:
-            merged["name"] = name
+        merged["name"] = name
         merged["limit"] = {"context": ctx, "output": DEFAULT_OUTPUT}
         if values.get("model"):
             path = Path(values["model"]).expanduser().resolve()
@@ -231,24 +381,22 @@ def main():
             else:
                 sync_efforts(merged, efforts)
         capabilities = merged.setdefault("capabilities", {})
-        capabilities["input"] = ["text", "image"] if is_vision(values) else ["text"]
+        capabilities["input"] = ["text", "image"] if vision else ["text"]
         capabilities["output"] = ["text"]
         merged.pop("attachment", None)
         merged.pop("modalities", None)
         models[section] = merged
         print(f"* {name}")
 
-    # Replace the provider when models is absent, retaining support for new configs.
-    path = ["providers", "llama-server"]
-    if "models" in provider:
-        path.append("models")
-        replacement = models
-    else:
-        replacement = {**provider, "models": models}
-    OPENCODE_PATH.write_text(replace_jsonc_member(config_text, path, replacement))
-    print(f"Updated {OPENCODE_PATH}.")
-
-    update_dsh(presets)
+    config_text = replace_models(config_text, "llama-server", provider, models)
+    provider = config["providers"]["basalt"]
+    basalt = basalt_models(provider.get("models", {}))
+    config_text = replace_models(config_text, "basalt", provider, basalt)
+    dsh_text = render_dsh(presets, basalt, provider["settings"]["baseURL"])
+    write_changed(OPENCODE_PATH, config_text)
+    write_changed(DSH_PATH, dsh_text)
+    for alias in basalt:
+        print(f"* Basalt: {alias}")
 
 
 if __name__ == "__main__":
