@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 # OC:CUDA-LINUX:sal:ses_de12803ecffePF1j9OvOap8b0K JSONC-safe model sync.
-"""Sync llama-server presets and Basalt models into OpenCode and DSH."""
+"""Sync llama-server presets and Basalt models into OpenCode and DSH.
+
+BASALT_HOME selects the Basalt checkout (default: ~/repos/basalt).
+"""
 
 import argparse
 import json
+import os
 import re
 import struct
 import subprocess
@@ -16,7 +20,8 @@ from pathlib import Path
 import yaml
 
 PRESET_PATH = Path.home() / ".config/llama.cpp/models-preset.ini"
-BASALT_PATH = Path.home() / "repos/basalt/basalt_config.json"
+BASALT_HOME = Path(os.environ.get("BASALT_HOME") or "~/repos/basalt").expanduser().resolve()
+BASALT_PATH = BASALT_HOME / "basalt_config.json"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
 DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 8192
