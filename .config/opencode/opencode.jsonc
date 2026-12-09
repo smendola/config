@@ -312,31 +312,6 @@
         "reasoningField": "reasoning_content"
       },
       "models": {
-        "Qwen4-35B-A3B-UD-IQ2_S-Looped-T3": {
-          "limit": {
-            "context": 204800,
-            "output": 24000
-          },
-          "capabilities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true,
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            }
-          },
-          "name": "Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]"
-        },
         "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
           "limit": {
             "context": 102400,
@@ -549,8 +524,20 @@
             "output": 24000
           }
         },
-        "swift-1.5-iq3_s": {
-          "name": "Swift1.5 IQ3_S 👁️‍🗨️ [205k]",
+        "swift-1.5-qwen3.8-flash-next-iq3_s-loop-3": {
+          "name": "Swift 1.5 Qwen3.8 Flash-Next IQ3_S T3 👁️‍🗨️ [102k]",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 102400,
+            "output": 24000
+          }
+        },
+        "swift-1.5-qwen3.8-flash-next-iq3_s": {
+          "name": "Swift 1.5 Qwen3.8 Flash-Next IQ3_S 👁️‍🗨️ [205k]",
           "capabilities": {
             "tools": true,
             "input": [

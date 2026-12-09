@@ -88,12 +88,6 @@
         baseURL: http://127.0.0.1:8080/v1
         apiKeyEnv: CUDA_LINUX_API_KEY
         models:
-          - id: Qwen4-35B-A3B-UD-IQ2_S-Looped-T3
-            name: Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]
-            contextWindow: 204800
-            input:
-              - text
-              - image
           - id: Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M
             name: Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]
             contextWindow: 102400
