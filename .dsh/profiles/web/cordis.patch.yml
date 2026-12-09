@@ -60,6 +60,11 @@
             input:
               - text
               - image
+          - id: qwen4-35b-a3b-gsq-rco-iq3-xxs
+            name: Qwen4 35B A3B Gsq Rco Iq3 Xxs [100k]
+            contextWindow: 100000
+            input:
+              - text
         displayName: llama.cpp
       cuda-linux-strata:
         apiKeyEnv: CUDA_LINUX_STRATA_API_KEY
@@ -83,14 +88,8 @@
         baseURL: http://127.0.0.1:8080/v1
         apiKeyEnv: CUDA_LINUX_API_KEY
         models:
-          - id: Qwen4-35B-A3B UD-IQ4_XS 100k
-            name: Qwen4 35B A3B UD IQ4_XS 100k 👁️‍🗨️ [102k]
-            contextWindow: 102400
-            input:
-              - text
-              - image
-          - id: Qwen4-35B-A3B UD-IQ4_XS 200k
-            name: Qwen4 35B A3B UD IQ4_XS 200k 👁️‍🗨️ [204k]
+          - id: Qwen4-35B-A3B-UD-IQ2_S-Looped-T3
+            name: Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]
             contextWindow: 204800
             input:
               - text
@@ -110,24 +109,6 @@
           - id: Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S
             name: Swift Qwen3.8 Flash Next GSQ RCO IQ3_S 👁️‍🗨️ [102k]
             contextWindow: 102400
-            input:
-              - text
-              - image
-          - id: Qwen4-35B-A3B-Looped-T3
-            name: Qwen4 35B A3B Looped T3 👁️‍🗨️ [204k]
-            contextWindow: 204800
-            input:
-              - text
-              - image
-          - id: Qwen4-35B-A3B-UD-IQ2_S-Looped-T3
-            name: Qwen4 35B A3B UD IQ2_S Looped T3 👁️‍🗨️ [204k]
-            contextWindow: 204800
-            input:
-              - text
-              - image
-          - id: Qwen4-35B-A3B-UD-IQ2_S-NoLoop
-            name: Qwen4 35B A3B UD IQ2_S NoLoop 👁️‍🗨️ [204k]
-            contextWindow: 204800
             input:
               - text
               - image
