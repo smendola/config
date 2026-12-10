@@ -80,6 +80,12 @@
             input:
               - text
               - image
+          - id: Qwen4-35B-A3B-NVFP4-DFlash2-260K
+            name: Qwen4 35B A3B NVFP4 DFlash2 260K 👁️‍🗨️ [260k]
+            contextWindow: 260000
+            input:
+              - text
+              - image
 - id: agent-default-model
   name: '@deepseek-ai/dsh-agent-default-model'
   config:

@@ -137,6 +137,12 @@ def is_vision(values):
     return bool(values.get("mmproj"))
 
 
+# A pack can name its chat protocol instead of carrying a Jinja template: the server renders its chat with the
+# protocol's encoder, not a template. The reasoning efforts that encoder takes, as the template probe lists them
+# (lowest to highest, thinking off aside): qwen4's is serve/models/qwen4_encoding.py's SUPPORTED_REASONING_EFFORTS.
+PROTOCOL_EFFORTS = {"qwen4": ("low", "high", "xhigh")}
+
+
 @lru_cache(maxsize=None)
 def probe_efforts(path):
     try:
@@ -145,7 +151,16 @@ def probe_efforts(path):
         if path.suffix == ".basalt":
             # Feed the same probe the pack's actual template, without copying weights.
             from model_file import ModelFile
-            template = ModelFile(path).read("tokenizer/chat_template.jinja")
+            pack = ModelFile(path)
+            try:
+                template = pack.read("tokenizer/chat_template.jinja")
+            except KeyError:
+                # No template: the pack names its chat protocol, whose encoder takes PROTOCOL_EFFORTS's levels.
+                kv = json.loads(pack.read("meta")).get("gguf_kv") or {}
+                efforts = PROTOCOL_EFFORTS.get(kv.get("tokenizer.chat_protocol"))
+                if efforts is None:
+                    raise
+                return list(efforts), None
             with tempfile.NamedTemporaryFile(suffix=".gguf") as tmp:
                 key = b"tokenizer.chat_template"
                 tmp.write(struct.pack("<4sIQQQ", b"GGUF", 3, 0, 1, len(key)))

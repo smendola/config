@@ -245,9 +245,42 @@
             "output": [
               "text"
             ],
-            "tools": true
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
           },
           "name": "Qwen4 35B A3B NVFP4 260K 👁️‍🗨️ [260k]"
+        },
+        "Qwen4-35B-A3B-NVFP4-DFlash2-260K": {
+          "limit": {
+            "context": 260000,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Qwen4 35B A3B NVFP4 DFlash2 260K 👁️‍🗨️ [260k]"
         }
       }
     },
