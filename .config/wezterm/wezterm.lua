@@ -48,7 +48,10 @@ config.color_scheme = "Tokyo Night"
 --   background = "#000000",
 -- }
 
-config.font = wezterm.font('JetBrains Mono', { weight = 'Light' })
+config.font = wezterm.font_with_fallback {
+  { family = 'JetBrains Mono', weight = 'Light' },
+  'Noto Color Emoji',
+}
 config.char_select_font_size = 13.0
 config.char_select_font = wezterm.font('JetBrains Mono')
 
@@ -402,6 +405,11 @@ config.visual_bell = {
 config.check_for_updates = true
 config.automatically_reload_config = true
 config.warn_about_missing_glyphs = false
+
+-- Align emoji/Unicode width tables with modern Unicode so wide emojis
+-- don't leave a stale character in the adjacent cell.
+config.unicode_version = 15
+config.allow_square_glyphs_to_overflow_width = "WhenFollowedBySpace"
 
 ------------------------------------------------------------------------
 -- Events (examples)
