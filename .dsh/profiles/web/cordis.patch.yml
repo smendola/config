@@ -29,42 +29,6 @@
             input:
               - text
               - image
-          - id: qwen3.6-35b/a3b-think
-            name: Qwen3.6 35B/A3B Think [260k]
-            contextWindow: 260000
-            input:
-              - text
-          - id: qwen3.8-27b-q4-think
-            name: Qwen3.8 27B Q4 Think [100k]
-            contextWindow: 100000
-            input:
-              - text
-          - id: qwen3.8-27b-iq3-140-think
-            name: Qwen3.8 27B Iq3 140 Think [140k]
-            contextWindow: 140000
-            input:
-              - text
-          - id: qwen3.8-27b-iq4-think
-            name: Qwen3.8 27B Iq4 Think [100k]
-            contextWindow: 100000
-            input:
-              - text
-          - id: qwen3.8-27b-iq3-gsq-rco-think
-            name: Qwen3.8 27B Iq3 Gsq Rco Think [100k]
-            contextWindow: 100000
-            input:
-              - text
-          - id: qwen3.8-27b-iq3-gsq-rco-200-vision-think
-            name: Qwen3.8 27B Iq3 Gsq Rco 200 Vision Think [200k]
-            contextWindow: 200000
-            input:
-              - text
-              - image
-          - id: qwen4-35b-a3b-gsq-rco-iq3-xxs
-            name: Qwen4 35B A3B Gsq Rco Iq3 Xxs [100k]
-            contextWindow: 100000
-            input:
-              - text
         displayName: llama.cpp
       cuda-linux-strata:
         apiKeyEnv: CUDA_LINUX_STRATA_API_KEY
@@ -100,15 +64,19 @@
             input:
               - text
               - image
-          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-T3
-            name: Qwen4 35B A3B GSQ RCO IQ3_XXS Looped T3 👁️‍🗨️ [204k]
-            contextWindow: 204800
+          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS-200K
+            name: Qwen4 35B A3B GSQ RCO IQ3 XXS 200K [260k]
+            contextWindow: 260000
             input:
               - text
-              - image
-          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-NoLoop
-            name: Qwen4 35B A3B GSQ RCO IQ3_XXS NoLoop 👁️‍🗨️ [204k]
-            contextWindow: 204800
+          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS
+            name: Qwen4 35B A3B GSQ RCO IQ3 XXS [102k]
+            contextWindow: 102400
+            input:
+              - text
+          - id: Qwen4-35B-A3B-NVFP4-260K
+            name: Qwen4 35B A3B NVFP4 260K 👁️‍🗨️ [260k]
+            contextWindow: 260000
             input:
               - text
               - image

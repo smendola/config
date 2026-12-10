@@ -115,169 +115,6 @@
             ],
             "tools": true
           }
-        },
-        "qwen3.6-35b/a3b-think": {
-          "name": "Qwen3.6 35B/A3B Think [260k]",
-          "limit": {
-            "context": 260000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true
-            },
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          }
-        },
-        "qwen3.8-27b-q4-think": {
-          "name": "Qwen3.8 27B Q4 Think [100k]",
-          "limit": {
-            "context": 100000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "xhigh"
-              ]
-            },
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          }
-        },
-        "qwen3.8-27b-iq3-140-think": {
-          "name": "Qwen3.8 27B Iq3 140 Think [140k]",
-          "limit": {
-            "context": 140000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "xhigh"
-              ]
-            },
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          }
-        },
-        "qwen3.8-27b-iq4-think": {
-          "name": "Qwen3.8 27B Iq4 Think [100k]",
-          "limit": {
-            "context": 100000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "xhigh"
-              ]
-            },
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          }
-        },
-        "qwen3.8-27b-iq3-gsq-rco-think": {
-          "name": "Qwen3.8 27B Iq3 Gsq Rco Think [100k]",
-          "limit": {
-            "context": 100000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "xhigh"
-              ]
-            },
-            "tools": true,
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          }
-        },
-        "qwen3.8-27b-iq3-gsq-rco-200-vision-think": {
-          "name": "Qwen3.8 27B Iq3 Gsq Rco 200 Vision Think 👁️‍🗨️ [200k]",
-          "limit": {
-            "context": 200000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "xhigh"
-              ]
-            },
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true
-          }
-        },
-        "qwen4-35b-a3b-gsq-rco-iq3-xxs": {
-          "name": "Qwen4 35B A3B Gsq Rco Iq3 Xxs [100k]",
-          "limit": {
-            "context": 100000,
-            "output": 8192
-          },
-          "capabilities": {
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            },
-            "input": [
-              "text"
-            ],
-            "output": [
-              "text"
-            ]
-          }
         }
       },
       "package": "@opencode/ai/providers/openai-compatible",
@@ -347,15 +184,14 @@
           },
           "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
         },
-        "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-T3": {
+        "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS-200K": {
           "limit": {
-            "context": 204800,
+            "context": 260000,
             "output": 24000
           },
           "capabilities": {
             "input": [
-              "text",
-              "image"
+              "text"
             ],
             "output": [
               "text"
@@ -370,17 +206,16 @@
               ]
             }
           },
-          "name": "Qwen4 35B A3B GSQ RCO IQ3_XXS Looped T3 👁️‍🗨️ [204k]"
+          "name": "Qwen4 35B A3B GSQ RCO IQ3 XXS 200K [260k]"
         },
-        "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-NoLoop": {
+        "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS": {
           "limit": {
-            "context": 204800,
+            "context": 102400,
             "output": 24000
           },
           "capabilities": {
             "input": [
-              "text",
-              "image"
+              "text"
             ],
             "output": [
               "text"
@@ -395,7 +230,24 @@
               ]
             }
           },
-          "name": "Qwen4 35B A3B GSQ RCO IQ3_XXS NoLoop 👁️‍🗨️ [204k]"
+          "name": "Qwen4 35B A3B GSQ RCO IQ3 XXS [102k]"
+        },
+        "Qwen4-35B-A3B-NVFP4-260K": {
+          "limit": {
+            "context": 260000,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true
+          },
+          "name": "Qwen4 35B A3B NVFP4 260K 👁️‍🗨️ [260k]"
         }
       }
     },
