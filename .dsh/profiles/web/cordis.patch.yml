@@ -64,24 +64,19 @@
             input:
               - text
               - image
-          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS-200K
-            name: Qwen4 35B A3B GSQ RCO IQ3 XXS 200K [260k]
+          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS
+            name: Qwen4 35B A3B GSQ RCO IQ3 XXS [260k]
             contextWindow: 260000
             input:
               - text
-          - id: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS
-            name: Qwen4 35B A3B GSQ RCO IQ3 XXS [102k]
-            contextWindow: 102400
-            input:
-              - text
-          - id: Qwen4-35B-A3B-NVFP4-260K
-            name: Qwen4 35B A3B NVFP4 260K 👁️‍🗨️ [260k]
+          - id: Qwen4-35B-A3B-NVFP4-MTP
+            name: Qwen4 35B A3B NVFP4 MTP 👁️‍🗨️ [260k]
             contextWindow: 260000
             input:
               - text
               - image
-          - id: Qwen4-35B-A3B-NVFP4-DFlash2-260K
-            name: Qwen4 35B A3B NVFP4 DFlash2 260K 👁️‍🗨️ [260k]
+          - id: Qwen4-35B-A3B-NVFP4-DFlash2
+            name: Qwen4 35B A3B NVFP4 DFlash2 👁️‍🗨️ [260k]
             contextWindow: 260000
             input:
               - text
