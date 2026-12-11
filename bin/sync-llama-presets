@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # OC:CUDA-LINUX:sal:ses_de12803ecffePF1j9OvOap8b0K JSONC-safe model sync.
-"""Sync local model configs into OpenCode, and llama-server and Basalt into DSH.
+"""Sync local model configs into OpenCode.
 
 BASALT_HOME selects the Basalt checkout (default: ~/repos/basalt).
 """
@@ -18,13 +18,14 @@ from urllib.request import urlopen
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
+# DSH sync is disabled while DSH is not in use.
+# import yaml
 
 PRESET_PATH = Path.home() / ".config/llama.cpp/models-preset.ini"
 BASALT_HOME = Path(os.environ.get("BASALT_HOME") or "~/repos/basalt").expanduser().resolve()
 BASALT_PATH = BASALT_HOME / "basalt_config.json"
 OPENCODE_PATH = Path.home() / ".config/opencode/opencode.jsonc"
-DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
+# DSH_PATH = Path.home() / ".dsh/profiles/web/cordis.patch.yml"
 DEFAULT_OUTPUT = 24000
 CURRENT_SERVER = "http://cuda-linux:8080/v1"
 PRESET_ALIASES = {
@@ -120,18 +121,36 @@ def ctx_label(ctx):
 
 
 def auto_name(label, ctx, *, vision=False):
+    label = label.strip()
+    if ctx is not None:
+        size = ctx_label(ctx)
+        label = re.sub(rf"\s+(?:{size}|\[{size}\])$", "", label)
+    label = label.removesuffix("👁️‍🗨️").rstrip()
+    label = re.sub(r"\bno[-_\s]+loop\b", "NoLoop", label, flags=re.I)
+    base = "-".join(name_token(token) for token in re.split(r"[-\s]+", label) if token)
     marker = " 👁️‍🗨️" if vision else ""
     suffix = f" [{ctx_label(ctx)}]" if ctx is not None else ""
-    return f"{label}{marker}{suffix}"
+    return f"{base}{marker}{suffix}"
 
 
-def preset_label(section):
-    return section.replace("-", " ").title()
+def name_token(token):
+    branding = {"noloop": "NoLoop", "dflash": "DFlash", "deepseek": "DeepSeek",
+                "chatglm": "ChatGLM", "openai": "OpenAI"}
+    stem = token.rstrip("0123456789")
+    if stem.lower() in branding:
+        return branding[stem.lower()] + token[len(stem):]
+    if re.fullmatch(r"(?:gsq|rco|sq|mtp|vl|moe|awq|gptq|gguf|xxs|xs|s|m|l|xl|k|"
+                    r"(?:i?q|tq|u?q|nvfp|mxfp|bf|fp|f|int)\d+[a-z0-9_]*|a?\d+(?:\.\d+)?[bm])",
+                    token, re.I):
+        return token.upper()
+    if token.isupper():
+        token = token.lower()
+    return token[:1].upper() + token[1:]
 
 
-class DshDumper(yaml.SafeDumper):
-    def increase_indent(self, flow=False, indentless=False):
-        return super().increase_indent(flow, False)
+# class DshDumper(yaml.SafeDumper):
+#     def increase_indent(self, flow=False, indentless=False):
+#         return super().increase_indent(flow, False)
 
 
 def is_vision(values):
@@ -237,8 +256,7 @@ def basalt_models(existing):
                 caps["input"].append("image")
         caps.setdefault("output", ["text"])
         caps.setdefault("tools", True)
-        label = alias.removesuffix(f" {ctx_label(ctx)}").replace("-", " ")
-        model["name"] = auto_name(label, ctx, vision="image" in caps["input"])
+        model["name"] = auto_name(alias, ctx, vision="image" in caps["input"])
         path = (BASALT_PATH.parent / entry["model"]).resolve()
         efforts, error = probe_efforts(path)
         if error is None:
@@ -249,45 +267,45 @@ def basalt_models(existing):
     return models
 
 
-def render_dsh(presets, basalt, basalt_url):
-    text = DSH_PATH.read_text()
-    entries = yaml.safe_load(text)
-
-    header = ""
-    for line in text.splitlines(keepends=True):
-        if line.startswith("#"):
-            header += line
-        elif line.strip():
-            break
-
-    entry = next(e for e in entries if e.get("id") == "llm-pi-ai")
-    providers = entry["config"]["providers"]
-    provider = providers["cuda-linux-llama"]
-    existing = {m["id"]: m for m in provider.get("models", [])}
-
-    models = []
-    for section, values in presets.items():
-        ctx = int(values.get("ctx-size", 4096))
-        merged = dict(existing.get(section, {}))
-        merged["id"] = section
-        merged["name"] = auto_name(preset_label(section), ctx)
-        merged["contextWindow"] = ctx
-        merged["input"] = ["text"] + (["image"] if is_vision(values) else [])
-        models.append(merged)
-
-    provider["models"] = models
-    provider = providers.setdefault("cuda-linux-basalt", {
-        "displayName": "Basalt", "api": "openai-completions",
-        "baseURL": basalt_url, "apiKeyEnv": "CUDA_LINUX_API_KEY",
-    })
-    existing = {m["id"]: m for m in provider.get("models", [])}
-    provider["models"] = [
-        {**existing.get(alias, {}), "id": alias, "name": model["name"],
-         "contextWindow": model["limit"]["context"],
-         "input": [m for m in model["capabilities"]["input"] if m in ("text", "image")]}
-        for alias, model in basalt.items()
-    ]
-    return header + yaml.dump(entries, Dumper=DshDumper, sort_keys=False, allow_unicode=True)
+# def render_dsh(presets, basalt, basalt_url):
+#     text = DSH_PATH.read_text()
+#     entries = yaml.safe_load(text)
+#
+#     header = ""
+#     for line in text.splitlines(keepends=True):
+#         if line.startswith("#"):
+#             header += line
+#         elif line.strip():
+#             break
+#
+#     entry = next(e for e in entries if e.get("id") == "llm-pi-ai")
+#     providers = entry["config"]["providers"]
+#     provider = providers["cuda-linux-llama"]
+#     existing = {m["id"]: m for m in provider.get("models", [])}
+#
+#     models = []
+#     for section, values in presets.items():
+#         ctx = int(values.get("ctx-size", 4096))
+#         merged = dict(existing.get(section, {}))
+#         merged["id"] = section
+#         merged["name"] = auto_name(section, ctx, vision=is_vision(values))
+#         merged["contextWindow"] = ctx
+#         merged["input"] = ["text"] + (["image"] if is_vision(values) else [])
+#         models.append(merged)
+#
+#     provider["models"] = models
+#     provider = providers.setdefault("cuda-linux-basalt", {
+#         "displayName": "Basalt", "api": "openai-completions",
+#         "baseURL": basalt_url, "apiKeyEnv": "CUDA_LINUX_API_KEY",
+#     })
+#     existing = {m["id"]: m for m in provider.get("models", [])}
+#     provider["models"] = [
+#         {**existing.get(alias, {}), "id": alias, "name": model["name"],
+#          "contextWindow": model["limit"]["context"],
+#          "input": [m for m in model["capabilities"]["input"] if m in ("text", "image")]}
+#         for alias, model in basalt.items()
+#     ]
+#     return header + yaml.dump(entries, Dumper=DshDumper, sort_keys=False, allow_unicode=True)
 
 
 def replace_models(text, key, provider, models):
@@ -341,7 +359,7 @@ def strata_models(name, existing):
                     ctx = int(args[idx + 1])
             vision = bool(cfg.get("vision") or "--vision" in args or "--vision-shard" in args)
             model = deepcopy(existing.get(model_id, {}))
-            model["name"] = auto_name(cfg.get("display_name") or model_id.replace("-", " "), ctx, vision=vision)
+            model["name"] = auto_name(cfg.get("display_name") or model_id, ctx, vision=vision)
             caps = model.setdefault("capabilities", {})
             caps.update(input=["text", "image"] if vision else ["text"], output=["text"])
             caps.setdefault("tools", True)
@@ -422,7 +440,6 @@ def sync_current_server():
             context = (row.get("meta") or {}).get("n_ctx") or row.get("context_length")
             if type(context) is int and context > 0:
                 model["limit"].update(context=context, output=min(DEFAULT_OUTPUT, context))
-                label = label.removesuffix(f" {ctx_label(context)}")
             else:
                 context = None
             architecture = row.get("architecture") or {}
@@ -433,7 +450,7 @@ def sync_current_server():
                     if known:
                         model.setdefault("capabilities", {})[direction] = known
             inputs = model.get("capabilities", {}).get("input", [])
-            model["name"] = auto_name(label.replace("-", " "), context, vision="image" in inputs or "video" in inputs)
+            model["name"] = auto_name(label, context, vision="image" in inputs or "video" in inputs)
             models[model_id] = model
     except (OSError, ValueError, AttributeError) as error:
         sys.exit(f"{url}: {error}")
@@ -464,8 +481,8 @@ def main():
         sys.exit(f"Preset file not found: {PRESET_PATH}")
     if not OPENCODE_PATH.exists():
         sys.exit(f"opencode.jsonc not found: {OPENCODE_PATH}")
-    if not DSH_PATH.exists():
-        sys.exit(f"dsh patch file not found: {DSH_PATH}")
+    # if not DSH_PATH.exists():
+    #     sys.exit(f"dsh patch file not found: {DSH_PATH}")
 
     presets = parse_ini(PRESET_PATH)
     config_text = OPENCODE_PATH.read_text()
@@ -478,7 +495,7 @@ def main():
     for section, values in presets.items():
         ctx = int(values.get("ctx-size", 4096))
         vision = is_vision(values)
-        name = auto_name(preset_label(section), ctx, vision=vision)
+        name = auto_name(section, ctx, vision=vision)
         # Preserve any extra settings (e.g. "interleaved") already present
         # for this model; only overwrite the fields we manage.
         merged = dict(existing_models.get(section, {}))
@@ -504,9 +521,9 @@ def main():
     basalt = basalt_models(provider.get("models", {}))
     config_text = replace_models(config_text, "basalt", provider, basalt)
     config_text = sync_strata_providers(config_text, config)
-    dsh_text = render_dsh(presets, basalt, provider["settings"]["baseURL"])
+    # dsh_text = render_dsh(presets, basalt, provider["settings"]["baseURL"])
     write_changed(OPENCODE_PATH, config_text)
-    write_changed(DSH_PATH, dsh_text)
+    # write_changed(DSH_PATH, dsh_text)
     for alias in basalt:
         print(f"* Basalt: {alias}")
 
