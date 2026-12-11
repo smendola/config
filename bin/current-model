@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -o pipefail
+
+curl -fsS http://cuda-linux:8080/v1/models |
+    jq -er 'first(.data[] | select(.status.value == "loaded") | .id)'
