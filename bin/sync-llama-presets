@@ -53,8 +53,33 @@ def jsonc_text(text):
     )
 
 
-def replace_jsonc_member(text, path, value, *, prepend=False):
-    """Replace a member, or prepend members/items to its container, retaining surrounding JSONC."""
+def remove_jsonc_item(text, cleaned, start, target):
+    """Drop an object member or matching array entries without rewriting siblings."""
+    decoder = json.JSONDecoder()
+    is_object = cleaned[start] == "{"
+    pos = start + 1
+    spans = []
+    while True:
+        pos = re.compile(r"\s*").match(cleaned, pos).end()
+        if cleaned[pos] in "}]":
+            break
+        item, end = decoder.raw_decode(cleaned, pos)
+        if is_object:
+            value_start = re.compile(r"\s*:\s*").match(cleaned, end).end()
+            _, end = decoder.raw_decode(cleaned, value_start)
+        # Look in the original text: the cleaned copy masks trailing commas.
+        comma = re.compile(r"(?:\s|//[^\r\n]*|/\*[\s\S]*?\*/)*,").match(text, end)
+        next_pos = comma.end() if comma else end
+        if item == target:
+            spans.append((pos, next_pos))
+        pos = next_pos
+    for left, right in reversed(spans):
+        text = text[:left] + text[right:]
+    return text
+
+
+def replace_jsonc_member(text, path, value, *, prepend=False, remove=False):
+    """Edit a member or its container, retaining surrounding JSONC."""
     cleaned = jsonc_text(text)
     decoder = json.JSONDecoder()
 
@@ -77,6 +102,8 @@ def replace_jsonc_member(text, path, value, *, prepend=False):
             _, end = decoder.raw_decode(cleaned, start)
             if key == member:
                 if depth == len(path) - 1:
+                    if remove:
+                        return remove_jsonc_item(text, cleaned, start, value)
                     line_start = text.rfind("\n", 0, pos) + 1
                     indent = re.match(r"[ \t]*", text[line_start:pos])[0]
                     replacement = json.dumps(value, indent=2, ensure_ascii=False)
@@ -380,6 +407,13 @@ def sync_strata_providers(text, config):
     for name in ("Strata", "PolyStrata"):
         key = name.lower()
         providers = config["providers"]
+        if name == "PolyStrata" and not (Path.home() / "repos" / name).is_dir():
+            if key in providers:
+                text = replace_jsonc_member(text, ["providers"], key, remove=True)
+            if key in config.get("enabled_providers", []):
+                text = replace_jsonc_member(text, ["enabled_providers"], key, remove=True)
+            print(f"{name}: checkout missing; provider omitted")
+            continue
         provider = providers.get(key, {})
         models = strata_models(name, provider.get("models", {}))
         fields = {

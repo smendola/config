@@ -3,7 +3,7 @@
   "formatter": true,
   "lsp": true,
   "enabled_providers": [
-    "polystrata",
+    
     "current-server",
 //    "zai",
 //    "deepseek",
@@ -32,18 +32,7 @@
     }
   },
   "providers": {
-    "polystrata": {
-      "name": "PolyStrata",
-      "settings": {
-        "baseURL": "http://cuda-linux:8080/v1"
-      },
-      "models": {},
-      "package": "@opencode/ai/providers/openai-compatible",
-      "compatibility": {
-        "maxTokensField": "max_tokens",
-        "reasoningField": "reasoning_content"
-      }
-    },
+    
     "current-server": {
       "name": "Current Server",
       "package": "@opencode/ai/providers/openai-compatible",
