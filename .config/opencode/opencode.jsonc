@@ -3,6 +3,7 @@
   "formatter": true,
   "lsp": true,
   "enabled_providers": [
+    "polystrata",
     "current-server",
 //    "zai",
 //    "deepseek",
@@ -31,6 +32,18 @@
     }
   },
   "providers": {
+    "polystrata": {
+      "name": "PolyStrata",
+      "settings": {
+        "baseURL": "http://cuda-linux:8080/v1"
+      },
+      "models": {},
+      "package": "@opencode/ai/providers/openai-compatible",
+      "compatibility": {
+        "maxTokensField": "max_tokens",
+        "reasoningField": "reasoning_content"
+      }
+    },
     "current-server": {
       "name": "Current Server",
       "package": "@opencode/ai/providers/openai-compatible",
@@ -40,7 +53,8 @@
       "models": {
         "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
           "limit": {
-            "context": 102400
+            "context": 102400,
+            "output": 24000
           },
           "capabilities": {
             "input": [
@@ -55,7 +69,8 @@
         },
         "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
           "limit": {
-            "context": 102400
+            "context": 102400,
+            "output": 24000
           },
           "capabilities": {
             "input": [
@@ -67,7 +82,7 @@
             ]
           },
           "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
-        },
+        }
       }
     },
     "openai": {
@@ -95,7 +110,7 @@
           "name": "Bonsai 2.5 27B Think 👁️‍🗨️ [260k]",
           "limit": {
             "context": 260000,
-            "output": 8192
+            "output": 24000
           },
           "capabilities": {
             "reasoning": {
@@ -261,58 +276,21 @@
       }
     },
     "strata": {
-      "name": "(Poly)Strata",
+      "name": "Strata",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:8080/v1"
+        "baseURL": "http://cuda-linux:8080/v1"
       },
       "compatibility": {
         "maxTokensField": "max_tokens",
         "reasoningField": "reasoning_content"
       },
       "models": {
-        /*
-        "inkling-2-mini-ud-q4_k_xl": {
-          "name": "Inkling 2 Mini UD Q4_K_XL 👁️‍🗨️ [131k]",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 131072,
-            "output": 24000
-          }
-        },
-*/
         "inkling-2-mini-sq-15": {
-          "name": "Inkling 2 Mini SQ-15 👁️‍🗨️ [131k]",
+          "name": "inkling 2 mini sq 15 👁️‍🗨️ [262k]",
           "settings": {
             "reasoningEffort": "high"
           },
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 131072,
-            "output": 32768
-          }
-        },
-
-        "qwen3.6-35b-a3b-ud-q4_k_m": {
-          "name": "Qwen3.6 35B/A3B UD Q4_K_M 👁️‍🗨️ [262k]",
           "capabilities": {
             "tools": true,
             "input": [
@@ -328,23 +306,57 @@
             "output": 24000
           }
         },
-        "qwen3.8-flash-next-coder-iq1_m": {
-          "name": "Qwen3.8 Flash Next Coder 👁️‍🗨️ [131k]",
+        "qwen4-35b-a3b-gsq-rco-iq3_xxs": {
+          "name": "qwen4 35b a3b gsq rco iq3_xxs 👁️‍🗨️ [260k]",
           "capabilities": {
-            "tools": true,
             "input": [
               "text",
               "image"
             ],
             "output": [
               "text"
-            ]
+            ],
+            "tools": true
           },
           "limit": {
-            "context": 131072,
+            "context": 260000,
             "output": 24000
           }
         },
+        "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-2": {
+          "name": "qwen4 35b a3b gsq rco iq3_xxs looped 2 👁️‍🗨️ [260k]",
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true
+          },
+          "limit": {
+            "context": 260000,
+            "output": 24000
+          }
+        },
+        "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-3": {
+          "name": "qwen4 35b a3b gsq rco iq3_xxs looped 3 👁️‍🗨️ [260k]",
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true
+          },
+          "limit": {
+            "context": 260000,
+            "output": 24000
+          }
+        }
       }
     }
   },
