@@ -117,7 +117,11 @@ export TIME="${ESC}[1;33mElapsed: %E${ESC}[0m"
 PS4="+%{%F{green}%}%N%{$reset_color%}:%{%F{yellow}%}%i%{%f%}> "
 
 ## load any secret keys
-[ -f ~/.credentials ] && . ~/.credentials
+if [[ -f ~/.credentials ]]; then
+  set -a
+  . ~/.credentials
+  set +a
+fi
 
 export LESSOPEN='|lesspipe.sh %s'
 #export LESS=''
