@@ -51,22 +51,6 @@
         "baseURL": "http://cuda-linux:8080/v1"
       },
       "models": {
-        "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-2": {
-          "limit": {
-            "output": 24000,
-            "context": 260000
-          },
-          "capabilities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-2 👁️‍🗨️ [260k]"
-        }
       }
     },
     "openai": {
