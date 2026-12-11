@@ -24,7 +24,7 @@
         baseURL: http://cuda-linux:8080/
         models:
           - id: bonsai-2.5-27b-think
-            name: Bonsai 2.5 27B Think [260k]
+            name: Bonsai-2.5-27B-Think 👁️‍🗨️ [260k]
             contextWindow: 260000
             input:
               - text
@@ -53,30 +53,30 @@
         apiKeyEnv: CUDA_LINUX_API_KEY
         models:
           - id: Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M
-            name: Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]
+            name: Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M 👁️‍🗨️ [102k]
             contextWindow: 102400
             input:
               - text
               - image
           - id: Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS
-            name: Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]
+            name: Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS 👁️‍🗨️ [102k]
             contextWindow: 102400
             input:
               - text
               - image
           - id: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS
-            name: Qwen4 35B A3B GSQ RCO IQ3 XXS [260k]
+            name: Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS [260k]
             contextWindow: 260000
             input:
               - text
           - id: Qwen4-35B-A3B-NVFP4-MTP
-            name: Qwen4 35B A3B NVFP4 MTP 👁️‍🗨️ [260k]
+            name: Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [260k]
             contextWindow: 260000
             input:
               - text
               - image
           - id: Qwen4-35B-A3B-NVFP4-DFlash2
-            name: Qwen4 35B A3B NVFP4 DFlash2 👁️‍🗨️ [260k]
+            name: Qwen4-35B-A3B-NVFP4-DFlash2 👁️‍🗨️ [260k]
             contextWindow: 260000
             input:
               - text

@@ -51,10 +51,10 @@
         "baseURL": "http://cuda-linux:8080/v1"
       },
       "models": {
-        "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
+        "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-2": {
           "limit": {
-            "context": 102400,
-            "output": 24000
+            "output": 24000,
+            "context": 260000
           },
           "capabilities": {
             "input": [
@@ -65,23 +65,7 @@
               "text"
             ]
           },
-          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]"
-        },
-        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
-          "limit": {
-            "context": 102400,
-            "output": 24000
-          },
-          "capabilities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-2 👁️‍🗨️ [260k]"
         }
       }
     },
@@ -107,7 +91,7 @@
       "name": "llama-server cuda-linux:8080",
       "models": {
         "bonsai-2.5-27b-think": {
-          "name": "Bonsai 2.5 27B Think 👁️‍🗨️ [260k]",
+          "name": "Bonsai-2.5-27B-Think 👁️‍🗨️ [260k]",
           "limit": {
             "context": 260000,
             "output": 24000
@@ -172,7 +156,7 @@
               ]
             }
           },
-          "name": "Qwen3.8 Flash Next Coder GSQ RCO IQ1_M 👁️‍🗨️ [102k]"
+          "name": "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M 👁️‍🗨️ [102k]"
         },
         "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
           "limit": {
@@ -197,7 +181,7 @@
               ]
             }
           },
-          "name": "Qwen3.8 Flash Next GSQ RCO IQ2_XS 👁️‍🗨️ [102k]"
+          "name": "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS 👁️‍🗨️ [102k]"
         },
         "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS": {
           "limit": {
@@ -221,7 +205,7 @@
               ]
             }
           },
-          "name": "Qwen4 35B A3B GSQ RCO IQ3 XXS [260k]"
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS [260k]"
         },
         "Qwen4-35B-A3B-NVFP4-MTP": {
           "limit": {
@@ -246,7 +230,7 @@
               ]
             }
           },
-          "name": "Qwen4 35B A3B NVFP4 MTP 👁️‍🗨️ [260k]"
+          "name": "Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [260k]"
         },
         "Qwen4-35B-A3B-NVFP4-DFlash2": {
           "limit": {
@@ -271,7 +255,7 @@
               ]
             }
           },
-          "name": "Qwen4 35B A3B NVFP4 DFlash2 👁️‍🗨️ [260k]"
+          "name": "Qwen4-35B-A3B-NVFP4-DFlash2 👁️‍🗨️ [260k]"
         }
       }
     },
@@ -287,7 +271,7 @@
       },
       "models": {
         "inkling-2-mini-sq-15": {
-          "name": "inkling 2 mini sq 15 👁️‍🗨️ [262k]",
+          "name": "Inkling-2-Mini-SQ-15 👁️‍🗨️ [262k]",
           "settings": {
             "reasoningEffort": "high"
           },
@@ -318,7 +302,7 @@
           }
         },
         "qwen4-35b-a3b-gsq-rco-iq3_xxs": {
-          "name": "qwen4 35b a3b gsq rco iq3_xxs 👁️‍🗨️ [260k]",
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS 👁️‍🗨️ [260k]",
           "capabilities": {
             "input": [
               "text",
@@ -343,7 +327,7 @@
           }
         },
         "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-2": {
-          "name": "qwen4 35b a3b gsq rco iq3_xxs looped 2 👁️‍🗨️ [260k]",
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-2 👁️‍🗨️ [260k]",
           "capabilities": {
             "input": [
               "text",
@@ -368,7 +352,7 @@
           }
         },
         "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-3": {
-          "name": "qwen4 35b a3b gsq rco iq3_xxs looped 3 👁️‍🗨️ [260k]",
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-3 👁️‍🗨️ [260k]",
           "capabilities": {
             "input": [
               "text",
