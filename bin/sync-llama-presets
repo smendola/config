@@ -6,6 +6,7 @@ BASALT_HOME selects the Basalt checkout (default: ~/repos/basalt).
 """
 
 import argparse
+from copy import deepcopy
 import json
 import os
 import re
@@ -148,7 +149,9 @@ def probe_efforts(path):
     try:
         if not path.is_file():
             raise FileNotFoundError("model file missing")
-        if path.suffix == ".basalt":
+        if path.suffix == ".jinja":
+            template = path.read_bytes()
+        elif path.suffix == ".basalt":
             # Feed the same probe the pack's actual template, without copying weights.
             from model_file import ModelFile
             pack = ModelFile(path)
@@ -161,6 +164,9 @@ def probe_efforts(path):
                 if efforts is None:
                     raise
                 return list(efforts), None
+        else:
+            template = None
+        if template is not None:
             with tempfile.NamedTemporaryFile(suffix=".gguf") as tmp:
                 key = b"tokenizer.chat_template"
                 tmp.write(struct.pack("<4sIQQQ", b"GGUF", 3, 0, 1, len(key)))
@@ -291,6 +297,19 @@ def replace_models(text, key, provider, models):
     return replace_jsonc_member(text, path, {**provider, "models": models})
 
 
+def strata_efforts(cfg, directory):
+    cwd = directory / Path(cfg.get("cwd") or ".").expanduser()
+    if cfg.get("tokenizer"):
+        template = cwd / Path(cfg["tokenizer"]).expanduser() / "chat_template.jinja"
+        if template.is_file():
+            return probe_efforts(template)
+    args = cfg["args"]
+    for flag, value in zip(args, args[1:]):
+        if flag in ("--native", "--model") and str(value).lower().endswith(".gguf"):
+            return probe_efforts(cwd / Path(value).expanduser())
+    return None, "no tokenizer chat template or GGUF model to probe"
+
+
 def strata_models(name, existing):
     key = name.lower()
     config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -321,7 +340,7 @@ def strata_models(name, existing):
                         raise ValueError(f"{path}: expected positive context after {arg}")
                     ctx = int(args[idx + 1])
             vision = bool(cfg.get("vision") or "--vision" in args or "--vision-shard" in args)
-            model = dict(existing.get(model_id, {}))
+            model = deepcopy(existing.get(model_id, {}))
             model["name"] = auto_name(cfg.get("display_name") or model_id.replace("-", " "), ctx, vision=vision)
             caps = model.setdefault("capabilities", {})
             caps.update(input=["text", "image"] if vision else ["text"], output=["text"])
@@ -330,6 +349,11 @@ def strata_models(name, existing):
             if ctx is not None:
                 limit["context"] = ctx
             limit["output"] = min(DEFAULT_OUTPUT, limit.get("context", DEFAULT_OUTPUT))
+            efforts, error = strata_efforts(cfg, directory)
+            if error is None:
+                sync_efforts(model, efforts)
+            else:
+                print(f"Warning: {path}: {error}; keeping existing effort settings.", file=sys.stderr)
             models[model_id] = model
     return dict(sorted(models.items()))
 

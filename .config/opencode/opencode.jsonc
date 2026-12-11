@@ -299,7 +299,18 @@
             ],
             "output": [
               "text"
-            ]
+            ],
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "none",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "max"
+              ]
+            }
           },
           "limit": {
             "context": 262144,
@@ -316,7 +327,15 @@
             "output": [
               "text"
             ],
-            "tools": true
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
           },
           "limit": {
             "context": 260000,
@@ -333,7 +352,15 @@
             "output": [
               "text"
             ],
-            "tools": true
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
           },
           "limit": {
             "context": 260000,
@@ -350,7 +377,15 @@
             "output": [
               "text"
             ],
-            "tools": true
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
           },
           "limit": {
             "context": 260000,
