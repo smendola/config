@@ -229,6 +229,31 @@
             }
           },
           "name": "Qwen4-35B-A3B-NVFP4-DFlash2 👁️‍🗨️ [400k]"
+        },
+        "Swift-Qwen4-35B-A3B-NVFP4-MTP": {
+          "limit": {
+            "context": 400000,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Swift-Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [400k]"
         }
       }
     },
