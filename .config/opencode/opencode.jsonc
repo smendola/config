@@ -158,7 +158,7 @@
         },
         "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS": {
           "limit": {
-            "context": 260000,
+            "context": 400000,
             "output": 24000
           },
           "capabilities": {
@@ -178,11 +178,11 @@
               ]
             }
           },
-          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS [260k]"
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS [400k]"
         },
         "Qwen4-35B-A3B-NVFP4-MTP": {
           "limit": {
-            "context": 260000,
+            "context": 400000,
             "output": 24000
           },
           "capabilities": {
@@ -203,11 +203,11 @@
               ]
             }
           },
-          "name": "Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [260k]"
+          "name": "Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [400k]"
         },
         "Qwen4-35B-A3B-NVFP4-DFlash2": {
           "limit": {
-            "context": 260000,
+            "context": 400000,
             "output": 24000
           },
           "capabilities": {
@@ -228,7 +228,7 @@
               ]
             }
           },
-          "name": "Qwen4-35B-A3B-NVFP4-DFlash2 👁️‍🗨️ [260k]"
+          "name": "Qwen4-35B-A3B-NVFP4-DFlash2 👁️‍🗨️ [400k]"
         }
       }
     },
@@ -244,7 +244,7 @@
       },
       "models": {
         "inkling-2-mini-sq-15": {
-          "name": "Inkling-2-Mini-SQ-15 👁️‍🗨️ [262k]",
+          "name": "Inkling-2-Mini-SQ-15 👁️‍🗨️ [400k]",
           "settings": {
             "reasoningEffort": "high"
           },
@@ -270,12 +270,12 @@
             }
           },
           "limit": {
-            "context": 262144,
+            "context": 400000,
             "output": 24000
           }
         },
         "qwen4-35b-a3b-gsq-rco-iq3_xxs": {
-          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS 👁️‍🗨️ [260k]",
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS 👁️‍🗨️ [400k]",
           "capabilities": {
             "input": [
               "text",
@@ -295,12 +295,12 @@
             }
           },
           "limit": {
-            "context": 260000,
+            "context": 400000,
             "output": 24000
           }
         },
         "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-2": {
-          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-2 👁️‍🗨️ [260k]",
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-2 👁️‍🗨️ [400k]",
           "capabilities": {
             "input": [
               "text",
@@ -320,12 +320,12 @@
             }
           },
           "limit": {
-            "context": 260000,
+            "context": 400000,
             "output": 24000
           }
         },
         "qwen4-35b-a3b-gsq-rco-iq3_xxs-looped-3": {
-          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-3 👁️‍🗨️ [260k]",
+          "name": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-Looped-3 👁️‍🗨️ [400k]",
           "capabilities": {
             "input": [
               "text",
@@ -345,7 +345,7 @@
             }
           },
           "limit": {
-            "context": 260000,
+            "context": 400000,
             "output": 24000
           }
         }
@@ -398,7 +398,7 @@
         }
       },
       "sentry": {
-        "disabled": false,
+        "disabled": true,
         "type": "remote",
         "url": "https://mcp.sentry.dev/mcp"
       },
