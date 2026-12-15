@@ -512,6 +512,25 @@ _wta() {
 }
 compdef _wta wta
 
+_merge_from_branches() {
+  local current
+  local -aU branches
+  current=$(git symbolic-ref --quiet --short HEAD 2>/dev/null) || return 1
+  branches=(${(f)"$(git for-each-ref --format='%(refname)' refs/heads/ refs/remotes/origin/ |
+    awk '$0 != "refs/remotes/origin/HEAD" {sub("^refs/(heads|remotes/origin)/", ""); print}')"})
+  branches=("${(@)branches:#${(b)current}}")
+  _describe 'source branch' branches
+}
+
+_merge_from() {
+  _arguments \
+    '--no-fetch[use existing refs without fetching]' \
+    '--push[push after merging]' \
+    '(-h --help)'{-h,--help}'[show usage]' \
+    '1:source branch:_merge_from_branches'
+}
+compdef _merge_from merge-from
+
 wt+() {
   wta "$@"
 }
