@@ -496,7 +496,7 @@
       "type": "local"
     }
   },
-  "plugin": [],
+  "plugins": ["-opencode.provider.openai-context-caps"],
   "keybinds": {
     "diff_open": "<leader>d"
   }
