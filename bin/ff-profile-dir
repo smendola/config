@@ -66,6 +66,8 @@ def main():
                 f"found {len(defaults)}.",
                 file=sys.stderr,
             )
+            for directory in sorted(defaults):
+                print(f"  {directory}", file=sys.stderr)
             return 1
         directory = defaults.pop()
         if not directory.is_dir():
