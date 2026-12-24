@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "formatter": true,
+  "formatter": false,
   "lsp": true,
   "enabled_providers": [
     
@@ -254,6 +254,32 @@
             }
           },
           "name": "Swift-Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [400k]"
+        },
+        "Muse-Glimmer-1.5-30B-STQ-3.09-DFlash2": {
+          "limit": {
+            "context": 131072,
+            "output": 24000
+          },
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "tools": true,
+            "reasoning": {
+              "supported": true,
+              "effort": [
+                "low",
+                "medium",
+                "high",
+                "xhigh"
+              ]
+            }
+          },
+          "name": "Muse-Glimmer-1.5-30B-Stq-3.09-DFlash2 👁️‍🗨️ [131k]"
         }
       }
     },
