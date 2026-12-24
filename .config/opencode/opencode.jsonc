@@ -40,6 +40,21 @@
         "baseURL": "http://cuda-linux:8080/v1"
       },
       "models": {
+        "dory": {
+          "limit": {
+            "output": 24000,
+            "context": 160000
+          },
+          "capabilities": {
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "name": "Dory [160k]"
+        }
       }
     },
     "openai": {
@@ -106,9 +121,9 @@
         "reasoningField": "reasoning_content"
       },
       "models": {
-        "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M": {
+        "Swift-Qwen4-35B-A3B-NVFP4-MTP": {
           "limit": {
-            "context": 102400,
+            "context": 400000,
             "output": 24000
           },
           "capabilities": {
@@ -124,37 +139,12 @@
               "supported": true,
               "effort": [
                 "low",
-                "medium",
+                "high",
                 "xhigh"
               ]
             }
           },
-          "name": "Qwen3.8-Flash-Next-Coder-GSQ-RCO-IQ1_M 👁️‍🗨️ [102k]"
-        },
-        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS": {
-          "limit": {
-            "context": 102400,
-            "output": 24000
-          },
-          "capabilities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true,
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "medium",
-                "xhigh"
-              ]
-            }
-          },
-          "name": "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS 👁️‍🗨️ [102k]"
+          "name": "Swift-Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [400k]"
         },
         "Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS": {
           "limit": {
@@ -229,31 +219,6 @@
             }
           },
           "name": "Qwen4-35B-A3B-NVFP4-DFlash2 👁️‍🗨️ [400k]"
-        },
-        "Swift-Qwen4-35B-A3B-NVFP4-MTP": {
-          "limit": {
-            "context": 400000,
-            "output": 24000
-          },
-          "capabilities": {
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ],
-            "tools": true,
-            "reasoning": {
-              "supported": true,
-              "effort": [
-                "low",
-                "high",
-                "xhigh"
-              ]
-            }
-          },
-          "name": "Swift-Qwen4-35B-A3B-NVFP4-MTP 👁️‍🗨️ [400k]"
         },
         "Muse-Glimmer-1.5-30B-STQ-3.09-DFlash2": {
           "limit": {
