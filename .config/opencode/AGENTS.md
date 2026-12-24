@@ -49,3 +49,8 @@ Include the `AI-Session` trailer on every commit for which the agent did coding 
 ```sh
 git commit --trailer "AI-Session=${OC_TAG:?set OC_TAG first}"
 ```
+
+### MISC
+
+Always use $(nproc) parallel jobs when running something that supports parallelism.
+
